@@ -1,0 +1,22 @@
+name: Daily Khatmi Report 23:59
+
+on:
+  schedule:
+    - cron: "59 18 * * *" # 18:59 UTC = 23:59 Asia/Tashkent (+05)
+  workflow_dispatch:
+
+jobs:
+  send-report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          GROUP_CHAT_ID: ${{ secrets.GROUP_CHAT_ID }}
+          SUPABASE_URL: https://aquvhfjejdczckbubjag.supabase.co
+          SUPABASE_ANON_KEY: sb_publishable_6Voe38vpIZ5pT8cAnMaeMg_n4-YyeqC
+        run: python send_report.py
