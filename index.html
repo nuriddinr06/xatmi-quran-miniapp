@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Qishki Xatmi — 30 Juz</title>
+  <title>Qishki Xatmi Qur’on — 30 Juz</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,106 +14,129 @@
     :root {
       --bg: #070b10;
       --bg-grad: radial-gradient(circle at 50% -15%, rgba(218, 184, 108, 0.16), transparent 55%),
-                 radial-gradient(circle at 90% 18%, rgba(28, 72, 92, 0.22), transparent 45%),
+                 radial-gradient(circle at 90% 18%, rgba(24, 68, 88, 0.22), transparent 45%),
                  #070b10;
-      --panel: rgba(13, 19, 28, 0.92);
-      --panel-2: rgba(20, 28, 40, 0.96);
-      --line: rgba(196, 212, 230, 0.14);
+      --panel: #0d131c;
+      --panel-2: #141d2b;
+      --line: rgba(196, 212, 230, 0.15);
       --gold: #d6b66d;
-      --gold-soft: rgba(214, 182, 109, 0.32);
+      --gold-soft: rgba(214, 182, 109, 0.34);
       --ok: #26b885;
       --ok-soft: rgba(38, 184, 133, 0.18);
+      --warn: #e09f3e;
       --text: #eef2f6;
-      --muted: #93a1b2;
+      --muted: #96a4b6;
       --tabular: tabular-nums;
     }
     * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
     body {
       margin: 0;
       min-height: 100vh;
       background: var(--bg-grad);
       color: var(--text);
       font-family: "Inter", system-ui, sans-serif;
-      padding: 18px 14px 44px;
+      padding: 14px 12px 44px;
     }
-    .app { max-width: 1060px; margin: 0 auto; display: grid; gap: 16px; }
+    .app { max-width: 1080px; margin: 0 auto; display: grid; gap: 14px; min-width: 0; }
     .panel {
       background: var(--panel);
       border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      min-width: 0;
     }
-    .top { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; }
-    .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
-    h1 { margin: 4px 0 0; font-family: "Cormorant Garamond", serif; font-size: 32px; line-height: 1.08; font-weight: 700; }
-    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; font-variant-numeric: var(--tabular); }
+    .top { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+    .kicker { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+    h1 { margin: 4px 0 0; font-family: "Cormorant Garamond", serif; font-size: clamp(26px, 5vw, 34px); line-height: 1.08; }
+    .sub { color: var(--muted); font-size: 12.5px; margin-top: 4px; font-variant-numeric: var(--tabular); }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     button {
       font-family: inherit;
       border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 13px;
+      padding: 10px 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       border: 1px solid var(--line);
       background: var(--panel-2);
       color: var(--text);
-      transition: border-color 0.16s ease, transform 0.12s ease;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
     }
-    button:hover { border-color: var(--gold-soft); }
-    button:active { transform: scale(0.98); }
-    button.gold { background: linear-gradient(135deg, #e3c782, #b48d3a); color: #0a0d12; border: none; }
+    button:hover:not(:disabled) { border-color: var(--gold-soft); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.gold { background: linear-gradient(135deg, #e3c782, #b48d3a); color: #090c11; border: none; }
     button.ok { background: linear-gradient(135deg, #2cc892, #158760); color: #06120d; border: none; }
     button.ghost { background: transparent; color: var(--muted); }
     .hero {
-      margin-top: 16px;
+      margin-top: 14px;
       display: grid;
-      grid-template-columns: 1.4fr 1fr;
+      grid-template-columns: 1.35fr 1fr;
       gap: 14px;
-      padding: 18px;
+      padding: 16px;
       border-radius: 16px;
-      background: linear-gradient(145deg, rgba(22, 31, 45, 0.96), rgba(10, 15, 22, 0.98));
+      background: linear-gradient(145deg, #151f2e, #0a0f16);
       border: 1px solid var(--gold-soft);
+      min-width: 0;
     }
-    @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
-    .hero-juz { font-family: "Cormorant Garamond", serif; font-size: 44px; color: var(--gold); font-weight: 700; line-height: 1; font-variant-numeric: var(--tabular); }
-    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
-    .metric { padding: 10px 12px; border-radius: 12px; background: rgba(7, 11, 16, 0.72); border: 1px solid var(--line); }
+    @media (max-width: 768px) { .hero { grid-template-columns: 1fr; } }
+    .hero-juz { font-family: "Cormorant Garamond", serif; font-size: 42px; color: var(--gold); font-weight: 700; line-height: 1; font-variant-numeric: var(--tabular); }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .metric { padding: 9px 10px; border-radius: 12px; background: rgba(7, 11, 16, 0.78); border: 1px solid var(--line); }
     .metric span { display: block; font-size: 11px; color: var(--muted); }
-    .metric strong { font-size: 16px; font-variant-numeric: var(--tabular); }
-    .status { margin-top: 12px; min-height: 20px; font-size: 13px; color: var(--gold); font-variant-numeric: var(--tabular); }
-    .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
-    .section-head h2 { margin: 0; font-family: "Cormorant Garamond", serif; font-size: 24px; color: var(--gold); }
-    .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 9px; }
+    .metric strong { font-size: 15px; font-variant-numeric: var(--tabular); }
+    .status { margin-top: 10px; min-height: 20px; font-size: 12.5px; color: var(--gold); font-variant-numeric: var(--tabular); word-break: break-word; }
+    .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .section-head h2 { margin: 0; font-family: "Cormorant Garamond", serif; font-size: 22px; color: var(--gold); }
+    .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
     .name-btn {
       text-align: left;
-      padding: 12px;
-      border-radius: 14px;
-      background: rgba(10, 15, 23, 0.88);
+      padding: 11px;
+      border-radius: 13px;
+      background: #0a0f17;
       border: 1px solid var(--line);
       display: flex;
       flex-direction: column;
       gap: 4px;
+      white-space: normal;
     }
-    .name-btn.active { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); background: rgba(34, 29, 18, 0.92); }
+    .name-btn.active { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); background: #1c1912; }
     .name-btn.done { border-left: 3px solid var(--ok); }
-    .name-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-variant-numeric: var(--tabular); }
-    .name-title { font-size: 13px; font-weight: 600; color: var(--text); }
-    .matrix-wrap { overflow: auto; max-height: 460px; border-radius: 14px; border: 1px solid var(--line); background: #080c12; }
-    table { width: 100%; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: var(--tabular); }
-    th, td { border: 1px solid rgba(196, 212, 230, 0.1); padding: 6px 7px; text-align: center; white-space: nowrap; }
+    .name-btn.locked-other { opacity: 0.65; }
+    .name-meta { display: flex; justify-content: space-between; gap: 6px; font-size: 10.5px; color: var(--muted); font-variant-numeric: var(--tabular); }
+    .name-title { font-size: 13px; font-weight: 600; }
+    .matrix-wrap {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 440px;
+      max-width: 100%;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: #080c12;
+      -webkit-overflow-scrolling: touch;
+    }
+    table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: var(--tabular); }
+    th, td { border: 1px solid rgba(196, 212, 230, 0.12); padding: 6px 7px; text-align: center; white-space: nowrap; }
     thead th { position: sticky; top: 0; background: #101722; color: var(--gold); z-index: 2; }
-    th:first-child, td:first-child { position: sticky; left: 0; background: #0e141e; text-align: left; z-index: 3; }
+    th:first-child, td:first-child {
+      position: sticky; left: 0; background: #0e141e; text-align: left; z-index: 3;
+      max-width: 175px; overflow: hidden; text-overflow: ellipsis;
+    }
     thead th:first-child { z-index: 4; }
     .cell-ok { background: var(--ok-soft); color: #7ef0c4; font-weight: 700; }
     .cell-no { color: #546275; }
-    .teacher-box { display: none; margin-top: 12px; padding: 14px; border-radius: 14px; border: 1px solid var(--gold-soft); background: rgba(18, 24, 34, 0.92); }
+    .teacher-box { display: none; margin-top: 12px; padding: 14px; border-radius: 14px; border: 1px solid var(--gold-soft); background: #121924; }
     .teacher-box.open { display: block; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.76); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-bg.open { display: flex; }
-    .modal { width: 100%; max-width: 400px; background: #0f1621; border: 1px solid var(--gold-soft); border-radius: 18px; padding: 20px; }
-    .modal input { width: 100%; margin: 12px 0; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: #080c12; color: var(--text); font-size: 14px; }
+    .modal { width: 100%; max-width: 400px; background: #0f1621; border: 1px solid var(--gold-soft); border-radius: 16px; padding: 18px; }
+    .modal input { width: 100%; margin: 12px 0; padding: 11px 12px; border-radius: 11px; border: 1px solid var(--line); background: #080c12; color: var(--text); font-size: 14px; }
+    /* Offscreen full-matrix export container */
+    #exportStage { position: fixed; left: -99999px; top: 0; background: #0d131c; padding: 24px; border-radius: 16px; }
+    #exportStage table { width: auto; font-size: 11px; }
+    #exportStage th:first-child, #exportStage td:first-child { position: static; max-width: none; }
   </style>
 </head>
 <body>
@@ -126,14 +149,14 @@
           <div class="sub" id="scheduleMeta">Yuklanmoqda...</div>
         </div>
         <div class="actions">
-          <button class="ghost" id="switchAcctBtn">Akkauntni o‘zgartirish</button>
+          <button class="ghost" id="switchAcctBtn" title="Faqat ustoz PIN orqali qayta biriktiriladi">Akkauntni o‘zgartirish</button>
           <button id="teacherBtn">Ustoz rejimi</button>
         </div>
       </div>
 
       <div class="hero">
         <div>
-          <div class="sub" id="activeUserLabel">Ishtirokchi tanlanmagan</div>
+          <div class="sub" id="activeUserLabel">Shaxsiy o‘rin aniqlanmoqda...</div>
           <div class="hero-juz" id="heroJuz">—</div>
           <div class="sub" id="heroDate">—</div>
           <div class="metrics">
@@ -143,19 +166,21 @@
           </div>
         </div>
         <div class="actions" style="flex-direction: column; align-items: stretch; justify-content: center;">
-          <button class="ok" id="markReadBtn" style="padding: 14px 16px; font-size: 15px;">O‘qildi</button>
+          <button class="ok" id="markReadBtn" style="padding: 13px 15px; font-size: 14.5px;">O‘qildi</button>
           <button class="gold" id="toggleMatrixBtn">30 kunlik jadvalni ochish/yopish</button>
         </div>
       </div>
 
       <div class="teacher-box" id="teacherPanel">
         <div class="section-head" style="margin-bottom: 8px;">
-          <strong style="color: var(--gold);">Ustoz nazorat paneli (ID: 6195052653)</strong>
+          <strong style="color: var(--gold);">Ustoz nazorat paneli (6195052653)</strong>
           <span class="sub" id="missingSummary">O‘qimaganlar: —</span>
         </div>
         <div class="actions">
-          <button id="teacherMarkSelectedBtn">Tanlangan o‘rniga «O‘qildi»</button>
-          <button class="ghost" id="teacherUnmarkSelectedBtn">Belgini olib tashlash</button>
+          <button id="teacherSelectBtn">O‘quvchini tanlash</button>
+          <button id="teacherMarkBtn">Override: «O‘qildi»</button>
+          <button id="teacherUnmarkBtn">Override: «O‘qilmadi»</button>
+          <button class="gold" id="teacherUnlockSlotBtn">Identity Lock’ni yechish</button>
           <button class="ghost" id="teacherLockBtn">Chiqish</button>
         </div>
       </div>
@@ -165,8 +190,8 @@
 
     <section class="panel" id="rosterSection">
       <div class="section-head">
-        <h2>Ishtirokchilar (qidiruvsiz tanlash)</h2>
-        <span class="sub" id="rosterHint">Birinchi kirishda ismingizni tanlang</span>
+        <h2>Ishtirokchini biriktirish (qidiruvsiz)</h2>
+        <span class="sub" id="rosterHint">Biriktirilgach boshqa o‘ringa o‘tish bloklanadi</span>
       </div>
       <div class="roster-grid" id="rosterGrid"></div>
     </section>
@@ -186,6 +211,8 @@
     </section>
   </div>
 
+  <div id="exportStage" aria-hidden="true"></div>
+
   <div class="modal-bg" id="pinModal">
     <div class="modal">
       <div class="kicker">Maxfiy kirish</div>
@@ -203,66 +230,47 @@
     const SUPABASE_URL = "https://aquvhfjejdczckbubjag.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFxdXZoZmplamRjemNrYnViamFnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NDU4ODMsImV4cCI6MjExNDEyMTg4M30.Xw1cDyPk3tXVBy6KEOIfWplsXJh4Sbpplsjlry0cTf4";
     const TEACHER_ID = 6195052653;
+    const START_ISO = "2026-12-28";
 
     const ROSTER = [
-      "Sodiqov Dostonbek",
-      "Abduvosiyev Adhamjon",
-      "Asqarov Muhammadyusuf",
-      "Ismoilov Abduraxim",
-      "Mamatoyirov Ibrohimjon",
-      "Maxmudov Muxriddin",
-      "Muhammadov Komronbek",
-      "Muxtorov Adhamjon",
-      "Mo‘ydinov Muhammadqodir",
-      "Normurodov Abubakr",
-      "Nurullayev Abdulbosit",
-      "Raxmonaliyev Nuriddin",
-      "Siddiqov Abdulatif",
-      "Yusupjonov Abdug‘ofur",
-      "Xusanov Shavkatbek",
-      "Abdusalomov Abduvahob",
-      "Abdug‘aniyev Xabibullo",
-      "Aminboyev Abdullatif",
-      "Axmadjonov Abdullox",
-      "Kamoliddinov Ismoiljon",
-      "Maxammadkarimov Muxammadiy",
-      "Maxammatjonov Shukurullo",
-      "Maxmudjonov Abdullajon",
-      "Nosirov Omadullo",
-      "Qahhorov Lazizjon",
-      "Ro‘ziboyev Fazliddin",
-      "Salimov Xondamir",
-      "Usmanov Muxammadrizo",
-      "Yusupov Abdulhamid",
-      "Sodiqov Dostonbek",
+      "Sodiqov Dostonbek", "Abduvosiyev Adhamjon", "Asqarov Muhammadyusuf", "Ismoilov Abduraxim",
+      "Mamatoyirov Ibrohimjon", "Maxmudov Muxriddin", "Muhammadov Komronbek", "Muxtorov Adhamjon",
+      "Mo‘ydinov Muhammadqodir", "Normurodov Abubakr", "Nurullayev Abdulbosit", "Raxmonaliyev Nuriddin",
+      "Siddiqov Abdulatif", "Yusupjonov Abdug‘ofur", "Xusanov Shavkatbek", "Abdusalomov Abduvahob",
+      "Abdug‘aniyev Xabibullo", "Aminboyev Abdullatif", "Axmadjonov Abdullox", "Kamoliddinov Ismoiljon",
+      "Maxammadkarimov Muxammadiy", "Maxammatjonov Shukurullo", "Maxmudjonov Abdullajon", "Nosirov Omadullo",
+      "Qahhorov Lazizjon", "Ro‘ziboyev Fazliddin", "Salimov Xondamir", "Usmanov Muxammadrizo",
+      "Yusupov Abdulhamid", "Sodiqov Dostonbek",
     ];
 
-    const START_ISO = "2026-12-28";
     const DAYS_30 = Array.from({ length: 30 }, (_, i) => {
       const d = new Date(`${START_ISO}T00:00:00+05:00`);
       d.setDate(d.getDate() + i);
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return { iso: `${y}-${m}-${day}`, label: `${day}.${m}`, idx: i };
+      const iso = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tashkent" }).format(d);
+      const [, m, day] = iso.split("-");
+      return { iso, label: `${day}.${m}`, idx: i };
     });
 
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    let selectedIdx = Number(localStorage.getItem("xatmi_user_idx") ?? 0);
-    if (Number.isNaN(selectedIdx) || selectedIdx < 0 || selectedIdx >= ROSTER.length) selectedIdx = 0;
+    const tgUserId = Number(tg?.initDataUnsafe?.user?.id || 0);
     let logs = [];
+    let claims = new Map(); // user_idx -> telegram_user_id
+    let boundIdx = null;
+    let adminSelectedIdx = 0;
     let teacherUnlocked = false;
-    let rosterCollapsed = Boolean(localStorage.getItem("xatmi_user_idx"));
+    let rosterVisible = false;
 
     const setStatus = (msg) => { document.getElementById("statusBar").textContent = msg; };
 
     function tashkentTodayIso() {
-      const parts = new Intl.DateTimeFormat("en-CA", {
+      const cur = new Intl.DateTimeFormat("en-CA", {
         timeZone: "Asia/Tashkent", year: "numeric", month: "2-digit", day: "2-digit"
       }).format(new Date());
-      return DAYS_30.some(d => d.iso === parts) ? parts : DAYS_30[0].iso;
+      if (cur < DAYS_30[0].iso) return DAYS_30[0].iso;
+      if (cur > DAYS_30[29].iso) return DAYS_30[29].iso;
+      return cur;
     }
 
     function juzFor(userIdx, iso) {
@@ -270,27 +278,56 @@
       return ((userIdx + dayIdx) % 30) + 1;
     }
 
-    function headersJson() {
+    function sbHeaders(extra = {}) {
       return {
         apikey: SUPABASE_ANON_KEY,
         Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
         "Content-Type": "application/json",
+        ...extra,
       };
     }
 
-    async function fetchLogs() {
-      const url = `${SUPABASE_URL}/rest/v1/logs?log_date=gte.${DAYS_30[0].iso}&log_date=lte.${DAYS_30[29].iso}&select=user_name,log_date,status`;
-      const res = await fetch(url, { headers: headersJson() });
-      if (!res.ok) throw new Error(`Supabase ${res.status}`);
-      logs = await res.json();
+    async function fetchState() {
+      const [logsRes, claimsRes] = await Promise.all([
+        fetch(`${SUPABASE_URL}/rest/v1/logs?log_date=gte.${DAYS_30[0].iso}&log_date=lte.${DAYS_30[29].iso}&select=user_idx,user_name,log_date,status`, { headers: sbHeaders() }),
+        fetch(`${SUPABASE_URL}/rest/v1/roster_claims?select=user_idx,telegram_user_id`, { headers: sbHeaders() }),
+      ]);
+      if (!logsRes.ok) throw new Error(`logs HTTP ${logsRes.status}`);
+      if (!claimsRes.ok) throw new Error(`claims HTTP ${claimsRes.status}`);
+
+      logs = await logsRes.json();
+      const claimRows = await claimsRes.json();
+      claims = new Map(claimRows.map(r => [Number(r.user_idx), Number(r.telegram_user_id)]));
+
+      boundIdx = null;
+      if (tgUserId > 0) {
+        for (const [idx, owner] of claims.entries()) {
+          if (owner === tgUserId) { boundIdx = idx; break; }
+        }
+      }
+      rosterVisible = (boundIdx === null) || teacherUnlocked;
+    }
+
+    async function rpc(fnName, body) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+        method: "POST",
+        headers: sbHeaders(),
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || `RPC ${fnName} HTTP ${res.status}`);
+      }
+      await fetchState();
+      renderAll();
     }
 
     function doneSetForDate(iso) {
-      return new Set(logs.filter(r => r.log_date === iso && r.status === "done").map(r => r.user_name));
+      return new Set(logs.filter(r => r.log_date === iso && r.status === "done").map(r => Number(r.user_idx)));
     }
 
-    function streakFor(name, todayIso) {
-      const doneDates = new Set(logs.filter(r => r.user_name === name && r.status === "done").map(r => r.log_date));
+    function streakFor(userIdx, todayIso) {
+      const doneDates = new Set(logs.filter(r => Number(r.user_idx) === userIdx && r.status === "done").map(r => r.log_date));
       const startIdx = Math.max(0, DAYS_30.findIndex(d => d.iso === todayIso));
       let s = 0;
       for (let i = startIdx; i >= 0; i--) {
@@ -300,74 +337,90 @@
       return s;
     }
 
-    async function upsertLog(userIdx, iso, status, markedBy) {
-      const payload = [{
-        user_idx: userIdx,
-        user_name: ROSTER[userIdx],
-        log_date: iso,
-        juz: juzFor(userIdx, iso),
-        status,
-        marked_by: markedBy,
-        updated_at: new Date().toISOString(),
-      }];
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/logs?on_conflict=user_name,log_date`, {
-        method: "POST",
-        headers: { ...headersJson(), Prefer: "resolution=merge-duplicates,return=representation" },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) throw new Error(`Saqlash xatosi (${res.status})`);
-      await fetchLogs();
-      renderAll();
-    }
-
     function renderHero(todayIso) {
-      const name = ROSTER[selectedIdx];
-      const juz = juzFor(selectedIdx, todayIso);
+      const activeIdx = teacherUnlocked ? adminSelectedIdx : boundIdx;
       const doneToday = doneSetForDate(todayIso);
-      const userDoneCount = logs.filter(r => r.user_name === name && r.status === "done").length;
-      const missing = ROSTER.filter(n => !doneToday.has(n));
+      const missingCount = ROSTER.length - doneToday.size;
 
-      document.getElementById("scheduleMeta").textContent = `Bugungi sana (Toshkent): ${todayIso} • Jadval: 28.12.2026 – 26.01.2027`;
-      document.getElementById("activeUserLabel").textContent = `#${selectedIdx + 1} ${name}`;
-      document.getElementById("heroJuz").textContent = `${juz}-juz`;
-      document.getElementById("heroDate").textContent = doneToday.has(name) ? "Bugungi juz belgilangan" : "Bugungi juz kutilmoqda";
-      document.getElementById("heroStreak").textContent = `${streakFor(name, todayIso)} k`;
-      document.getElementById("heroDoneCount").textContent = `${userDoneCount}/30`;
+      document.getElementById("scheduleMeta").textContent =
+        `Toshkent: ${todayIso} • 28.12.2026 – 26.01.2027 • TG ID: ${tgUserId || "brauzer (bloklangan)"}`;
       document.getElementById("todayTotal").textContent = `${doneToday.size}/30`;
-      document.getElementById("missingSummary").textContent = `Bugun o‘qimaganlar: ${missing.length} nafar`;
+      document.getElementById("missingSummary").textContent = `O‘qimaganlar: ${missingCount}`;
 
       const markBtn = document.getElementById("markReadBtn");
-      markBtn.textContent = doneToday.has(name) ? "Bugungi juz o‘qildi" : "O‘qildi";
+      if (activeIdx === null) {
+        document.getElementById("activeUserLabel").textContent = "Avval ro‘yxatdan o‘z ismingizni biriktiring";
+        document.getElementById("heroJuz").textContent = "—";
+        document.getElementById("heroDate").textContent = "Boshqa nomdan belgilash taqiqlangan";
+        document.getElementById("heroStreak").textContent = "0 k";
+        document.getElementById("heroDoneCount").textContent = "0/30";
+        markBtn.disabled = true;
+        markBtn.textContent = "Avval ismni tanlang";
+        return;
+      }
+
+      const name = ROSTER[activeIdx];
+      const juz = juzFor(activeIdx, todayIso);
+      const isDone = doneToday.has(activeIdx);
+      const totalDone = logs.filter(r => Number(r.user_idx) === activeIdx && r.status === "done").length;
+
+      document.getElementById("activeUserLabel").textContent =
+        `#${activeIdx + 1} ${name} ${teacherUnlocked ? "(Ustoz tanlovi)" : "(Qulflangan)"}`;
+      document.getElementById("heroJuz").textContent = `${juz}-juz`;
+      document.getElementById("heroDate").textContent = isDone ? "Bugungi juz belgilangan" : "Bugungi juz kutilmoqda";
+      document.getElementById("heroStreak").textContent = `${streakFor(activeIdx, todayIso)} k`;
+      document.getElementById("heroDoneCount").textContent = `${totalDone}/30`;
+      markBtn.disabled = teacherUnlocked || tgUserId <= 0 || isDone;
+      markBtn.textContent = isDone ? "Bugungi juz o‘qildi" : "O‘qildi";
     }
 
     function renderRoster(todayIso) {
       const sec = document.getElementById("rosterSection");
-      sec.style.display = rosterCollapsed ? "none" : "block";
+      sec.style.display = rosterVisible ? "block" : "none";
       const doneToday = doneSetForDate(todayIso);
       const grid = document.getElementById("rosterGrid");
       grid.innerHTML = "";
 
       ROSTER.forEach((name, idx) => {
-        const done = doneToday.has(name);
+        const owner = claims.get(idx);
+        const claimedByOther = owner && owner !== tgUserId;
+        const isMine = boundIdx === idx;
+        const isDone = doneToday.has(idx);
+
         const btn = document.createElement("button");
-        btn.className = `name-btn ${idx === selectedIdx ? "active" : ""} ${done ? "done" : ""}`;
+        btn.className = `name-btn ${isMine || (teacherUnlocked && adminSelectedIdx === idx) ? "active" : ""} ${isDone ? "done" : ""} ${claimedByOther && !teacherUnlocked ? "locked-other" : ""}`;
+        btn.disabled = !teacherUnlocked && (tgUserId <= 0 || (boundIdx !== null && !isMine) || claimedByOther);
         btn.innerHTML = `
-          <div class="name-meta"><span>#${idx + 1} • ${juzFor(idx, todayIso)}-juz</span><span>${done ? "O‘qildi" : "Kutilmoqda"}</span></div>
+          <div class="name-meta">
+            <span>#${idx + 1} • ${juzFor(idx, todayIso)}-juz</span>
+            <span>${claimedByOther ? "Band" : isMine ? "Sizniki" : isDone ? "O‘qildi" : "Bo‘sh"}</span>
+          </div>
           <div class="name-title">${name}</div>
         `;
-        btn.onclick = () => {
-          selectedIdx = idx;
-          localStorage.setItem("xatmi_user_idx", String(idx));
-          rosterCollapsed = true;
-          renderAll();
-          setStatus(`#${idx + 1} ${name} tanlandi.`);
+        btn.onclick = async () => {
+          if (teacherUnlocked) {
+            adminSelectedIdx = idx;
+            renderAll();
+            setStatus(`Ustoz tanlovi: #${idx + 1} ${name}`);
+            return;
+          }
+          try {
+            await rpc("claim_roster_slot", {
+              p_user_idx: idx,
+              p_user_name: name,
+              p_telegram_user_id: tgUserId,
+            });
+            setStatus(`#${idx + 1} ${name} sizning Telegram ID’ingizga biriktirildi.`);
+          } catch (e) {
+            setStatus(`Biriktirish rad etildi: ${e.message}`);
+          }
         };
         grid.appendChild(btn);
       });
     }
 
-    function renderMatrix() {
-      const map = new Map(logs.map(r => [`${r.user_name}|${r.log_date}`, r.status]));
+    function buildMatrixHtml() {
+      const map = new Map(logs.map(r => [`${Number(r.user_idx)}|${r.log_date}`, r.status]));
       let head = "<tr><th># Ishtirokchi</th>";
       DAYS_30.forEach(d => { head += `<th>${d.label}</th>`; });
       head += "<th>Jami</th></tr>";
@@ -376,55 +429,86 @@
         let sum = 0;
         let row = `<td>${idx + 1}. ${name}</td>`;
         DAYS_30.forEach(d => {
-          const ok = map.get(`${name}|${d.iso}`) === "done";
+          const ok = map.get(`${idx}|${d.iso}`) === "done";
           if (ok) sum++;
           row += `<td class="${ok ? "cell-ok" : "cell-no"}">${ok ? "1" : "·"}</td>`;
         });
         return row + `<td><strong>${sum}/30</strong></td></tr>`;
       }).join("");
-
-      document.getElementById("matrixTable").innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
+      return `<thead>${head}</thead><tbody>${body}</tbody>`;
     }
 
     function renderAll() {
       const todayIso = tashkentTodayIso();
       renderHero(todayIso);
       renderRoster(todayIso);
-      renderMatrix();
+      document.getElementById("matrixTable").innerHTML = buildMatrixHtml();
+    }
+
+    async function renderFullMatrixCanvas(scale = 2.5) {
+      const stage = document.getElementById("exportStage");
+      const todayIso = tashkentTodayIso();
+      stage.innerHTML = `
+        <div style="color:#d6b66d;font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;margin-bottom:8px;">
+          Qishki Xatmi Qur’on — 30 Kunlik Hisobot (${todayIso})
+        </div>
+        <table>${buildMatrixHtml()}</table>
+      `;
+      const dprScale = Math.max(scale, window.devicePixelRatio || 2);
+      const canvas = await html2canvas(stage, { backgroundColor: "#0d131c", scale: dprScale, useCORS: true });
+      stage.innerHTML = "";
+      return canvas;
     }
 
     async function exportPNG() {
-      const canvas = await html2canvas(document.getElementById("matrixSection"), { backgroundColor: "#0d131c", scale: 2 });
+      setStatus("Yuqori aniqlikdagi PNG tayyorlanmoqda...");
+      const canvas = await renderFullMatrixCanvas(3);
       const a = document.createElement("a");
       a.download = `qishki-xatmi-30-kun-${tashkentTodayIso()}.png`;
       a.href = canvas.toDataURL("image/png");
       a.click();
-      setStatus("PNG fayl yuklandi.");
+      setStatus("PNG yuklandi (to‘liq 30 qator va sana).");
     }
 
     async function exportPDF() {
-      const canvas = await html2canvas(document.getElementById("matrixSection"), { backgroundColor: "#0d131c", scale: 1.5 });
+      setStatus("PDF hujjat tayyorlanmoqda...");
+      const canvas = await renderFullMatrixCanvas(2.5);
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF({ orientation: "landscape", unit: "pt", format: "a3" });
-      const w = pdf.internal.pageSize.getWidth() - 32;
-      const h = (canvas.height * w) / canvas.width;
-      pdf.addImage(canvas.toDataURL("image/png"), "PNG", 16, 16, w, h);
+      const margin = 20;
+      const pageW = pdf.internal.pageSize.getWidth() - margin * 2;
+      const pageH = pdf.internal.pageSize.getHeight() - margin * 2;
+      const ratio = Math.min(pageW / canvas.width, pageH / canvas.height);
+      const w = canvas.width * ratio;
+      const h = canvas.height * ratio;
+      pdf.addImage(canvas.toDataURL("image/png"), "PNG", margin, margin, w, h);
       pdf.save(`qishki-xatmi-30-kun-${tashkentTodayIso()}.pdf`);
-      setStatus("PDF fayl yuklandi.");
+      setStatus("PDF yuklandi.");
     }
 
     document.getElementById("markReadBtn").onclick = async () => {
+      if (boundIdx === null || tgUserId <= 0) return setStatus("Avval o‘z ismingizni biriktiring.");
+      const todayIso = tashkentTodayIso();
       try {
-        const todayIso = tashkentTodayIso();
-        await upsertLog(selectedIdx, todayIso, "done", "self");
-        setStatus(`${ROSTER[selectedIdx]} uchun ${todayIso} juz qayd etildi.`);
-      } catch (e) { setStatus(e.message); }
+        await rpc("log_juz_entry", {
+          p_user_idx: boundIdx,
+          p_user_name: ROSTER[boundIdx],
+          p_log_date: todayIso,
+          p_juz: juzFor(boundIdx, todayIso),
+          p_telegram_user_id: tgUserId,
+        });
+        setStatus(`#${boundIdx + 1} ${ROSTER[boundIdx]} uchun ${todayIso} juz qayd etildi.`);
+      } catch (e) { setStatus(`Xato: ${e.message}`); }
     };
 
     document.getElementById("switchAcctBtn").onclick = () => {
-      rosterCollapsed = false;
+      if (!teacherUnlocked) {
+        setStatus("Akkauntni o‘zgartirish faqat ustoz (6195052653) PIN-kodi orqali.");
+        document.getElementById("teacherBtn").click();
+        return;
+      }
+      rosterVisible = true;
       renderRoster(tashkentTodayIso());
-      setStatus("Ro‘yxatdan o‘z ismingizni tanlang.");
     };
 
     document.getElementById("toggleMatrixBtn").onclick = () => {
@@ -435,7 +519,7 @@
     document.getElementById("copyBtn").onclick = async () => {
       const todayIso = tashkentTodayIso();
       const done = doneSetForDate(todayIso);
-      const lines = ROSTER.map((n, i) => `${i + 1}. ${done.has(n) ? "[OK]" : "[--]"} ${n} (${juzFor(i, todayIso)}-juz)`);
+      const lines = ROSTER.map((n, i) => `${i + 1}. ${done.has(i) ? "[OK]" : "[--]"} ${n} (${juzFor(i, todayIso)}-juz)`);
       await navigator.clipboard.writeText(`Qishki Xatmi — ${todayIso} (${done.size}/30)\n` + lines.join("\n"));
       setStatus("Hisobot matni nusxalandi.");
     };
@@ -445,7 +529,6 @@
 
     const modal = document.getElementById("pinModal");
     document.getElementById("teacherBtn").onclick = () => {
-      const tgUserId = tg?.initDataUnsafe?.user?.id;
       if (tgUserId && tgUserId !== TEACHER_ID) {
         setStatus("Ustoz rejimi faqat 6195052653 uchun.");
         return;
@@ -457,43 +540,59 @@
     document.getElementById("confirmPinBtn").onclick = async () => {
       const pin = document.getElementById("pinInput").value.trim();
       if (!pin) return setStatus("PIN-kodni kiriting.");
-      // Ixtiyoriy: Supabase RPC verify_teacher_pin(p_pin) mavjud bo'lsa tekshiradi; aks holda bot PIN bilan moslashtiring
-      const expected = localStorage.getItem("xatmi_cached_pin_hash");
       const enc = new TextEncoder().encode(pin);
       const buf = await crypto.subtle.digest("SHA-256", enc);
       const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
-      if (!expected) localStorage.setItem("xatmi_cached_pin_hash", hex);
-      const activeHash = localStorage.getItem("xatmi_cached_pin_hash");
-      if (hex !== activeHash) return setStatus("PIN-kod noto‘g‘ri.");
+      const saved = localStorage.getItem("xatmi_pin_hash");
+      if (!saved) localStorage.setItem("xatmi_pin_hash", hex);
+      if (hex !== localStorage.getItem("xatmi_pin_hash")) return setStatus("PIN-kod noto‘g‘ri.");
       teacherUnlocked = true;
-      rosterCollapsed = false;
+      rosterVisible = true;
       modal.classList.remove("open");
       document.getElementById("teacherPanel").classList.add("open");
       renderAll();
-      setStatus("Ustoz nazorat rejimi faollashtirildi.");
+      setStatus("Ustoz override rejimi faol.");
     };
 
     document.getElementById("teacherLockBtn").onclick = () => {
       teacherUnlocked = false;
+      rosterVisible = boundIdx === null;
       document.getElementById("teacherPanel").classList.remove("open");
+      renderAll();
       setStatus("Ustoz rejimi yopildi.");
     };
-
-    document.getElementById("teacherMarkSelectedBtn").onclick = async () => {
+    document.getElementById("teacherSelectBtn").onclick = () => { rosterVisible = true; renderRoster(tashkentTodayIso()); };
+    document.getElementById("teacherMarkBtn").onclick = async () => {
       if (!teacherUnlocked) return;
-      await upsertLog(selectedIdx, tashkentTodayIso(), "done", `teacher:${TEACHER_ID}`);
-      setStatus(`Ustoz tomonidan ${ROSTER[selectedIdx]} uchun «O‘qildi» belgilandi.`);
+      const todayIso = tashkentTodayIso();
+      await rpc("admin_override_log", {
+        p_admin_id: TEACHER_ID, p_user_idx: adminSelectedIdx, p_user_name: ROSTER[adminSelectedIdx],
+        p_log_date: todayIso, p_juz: juzFor(adminSelectedIdx, todayIso), p_status: "done", p_unlock_claim: false,
+      });
+      setStatus(`Override: #${adminSelectedIdx + 1} ${ROSTER[adminSelectedIdx]} -> done.`);
+    };
+    document.getElementById("teacherUnmarkBtn").onclick = async () => {
+      if (!teacherUnlocked) return;
+      const todayIso = tashkentTodayIso();
+      await rpc("admin_override_log", {
+        p_admin_id: TEACHER_ID, p_user_idx: adminSelectedIdx, p_user_name: ROSTER[adminSelectedIdx],
+        p_log_date: todayIso, p_juz: juzFor(adminSelectedIdx, todayIso), p_status: "missed", p_unlock_claim: false,
+      });
+      setStatus(`Override: #${adminSelectedIdx + 1} ${ROSTER[adminSelectedIdx]} -> missed.`);
+    };
+    document.getElementById("teacherUnlockSlotBtn").onclick = async () => {
+      if (!teacherUnlocked) return;
+      const todayIso = tashkentTodayIso();
+      await rpc("admin_override_log", {
+        p_admin_id: TEACHER_ID, p_user_idx: adminSelectedIdx, p_user_name: ROSTER[adminSelectedIdx],
+        p_log_date: todayIso, p_juz: juzFor(adminSelectedIdx, todayIso), p_status: "missed", p_unlock_claim: true,
+      });
+      setStatus(`Identity lock yechildi: #${adminSelectedIdx + 1} ${ROSTER[adminSelectedIdx]}.`);
     };
 
-    document.getElementById("teacherUnmarkSelectedBtn").onclick = async () => {
-      if (!teacherUnlocked) return;
-      await upsertLog(selectedIdx, tashkentTodayIso(), "missed", `teacher:${TEACHER_ID}`);
-      setStatus(`Ustoz tomonidan ${ROSTER[selectedIdx]} belgisi olib tashlandi.`);
-    };
-
-    fetchLogs()
-      .then(() => { renderAll(); setStatus("Supabase bilan sinxronlandi."); })
-      .catch(e => { renderAll(); setStatus(`Ogohlantirish: ${e.message}`); });
+    fetchState()
+      .then(() => { renderAll(); setStatus("Supabase sinxronlandi."); })
+      .catch(e => { renderAll(); setStatus(`Xato: ${e.message}`); });
   </script>
 </body>
 </html>
