@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xatmi Qur'on Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root { --bg:#0b1220; --card:#131d33; --text:#f8fafc; --muted:#94a3b8; --accent:#10b981; --danger:#ef4444; --line:#26344f; }
+    body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); padding:12px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:10px; }
+    select, input, button { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:#0b1220; color:var(--text); margin-top:8px; box-sizing:border-box; font-size:14px; }
+    button.primary { background:var(--accent); color:#052e16; font-weight:700; border:none; cursor:pointer; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+    .pill { background:#0b1220; border:1px solid var(--line); padding:6px 10px; border-radius:999px; font-size:12px; }
+    .grid-wrap { overflow:auto; max-height:62vh; border:1px solid var(--line); border-radius:10px; }
+    table { border-collapse:collapse; font-size:12px; min-width:980px; }
+    th, td { border:1px solid var(--line); padding:6px; text-align:center; white-space:nowrap; }
+    th { position:sticky; top:0; background:#131d33; z-index:2; }
+    .sticky { position:sticky; left:0; background:#131d33; z-index:1; text-align:left; }
+    .done { background:#065f46; color:#ecfdf5; font-weight:700; cursor:pointer; }
+    .missed { background:#7f1d1d; color:#fef2f2; cursor:pointer; }
+    .cell { cursor:pointer; }
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+  <div id="loginBox" class="card">
+    <h3 style="margin:0 0 4px;">Xatmi Qur'on — Kirish</h3>
+    <div style="color:var(--muted);font-size:12px;">1 ta Ustoz yoki ro‘yxatdagi o‘quvchini tanlang</div>
+
+    <select id="roleSelect" onchange="onRoleChange()">
+      <option value="student">O‘quvchi</option>
+      <option value="teacher">Ustoz (Nazoratchi)</option>
+    </select>
+
+    <div id="studentWrap">
+      <select id="studentSelect"></select>
+    </div>
+
+    <div id="teacherWrap" class="hidden">
+      <input id="pinInput" type="password" placeholder="Ustoz PIN-kodi (standart: 2027)" />
+    </div>
+
+    <button class="primary" onclick="login()">Davom etish</button>
+  </div>
+
+  <div id="appBox" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <div id="userTitle" style="font-weight:700;"></div>
+          <div id="userSub" style="font-size:12px;color:var(--muted);"></div>
+        </div>
+        <button style="width:auto;margin:0;padding:6px 10px;" onclick="logout()">Chiqish</button>
+      </div>
+      <div class="row">
+        <div class="pill" id="pDone">O‘qilgan: 0</div>
+        <div class="pill" id="pMissed">Qolgan: 0</div>
+        <div class="pill" id="pUnset">Belgilanmagan: 0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">
+        Katakni bosing: bo‘sh → O‘qildi (yashil) → Qoldi (qizil) → tozalanadi.
+      </div>
+      <div class="grid-wrap">
+        <table id="grid"></table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const TEACHER_PIN = "2027";
+    const STUDENTS = [
+      "Sodiqov Dostonbek","Abduvosiyev Adhamjon","Asqarov Muhammadyusuf",
+      "Ismoilov Abduraxim","Mamatoyirov Ibrohimjon","Maxmudov Muxriddin",
+      "Muhammadov Komronbek","Muxtorov Adhamjon","Mo'ydinov Muhammadqodir",
+      "Normurodov Abubakr","Nurullayev Abdulbosit","Raxmonaliyev Nuriddin",
+      "Siddiqov Abdulatif","Yusupjonov Abdug'ofur","Xusanov Shavkatbek",
+      "Abdusalomov Abduvahob","Abdug'aniyev Xabibullo","Aminboyev Abdullatif",
+      "Axmadjonov Abdullox","Kamoliddinov Ismoiljon","Maxammadkarimov Muxammadiy",
+      "Maxammatjonov Shukirullo","Maxmudjonov Abdullajon","Nosirov Omadullo",
+      "Qahhorov Lazizjon","Ro'ziboyev Fazliddin","Salimov Xondamir",
+      "Usmanov Muxammadrizo","Yusupov Abdulhamid"
+    ];
+
+    function getDates() {
+      const arr = [];
+      const start = new Date("2026-12-28T00:00:00");
+      for (let i = 0; i < 30; i++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        arr.push(d.toISOString().slice(0, 10));
+      }
+      return arr;
+    }
+
+    const DATES = getDates();
+    let LOGS = JSON.parse(localStorage.getItem("xatmi_logs") || "{}");
+    let SESSION = null;
+
+    function init() {
+      const sel = document.getElementById("studentSelect");
+      sel.innerHTML = STUDENTS.map((s, i) => `<option value="${s}">${i + 1}. ${s}</option>`).join("");
+    }
+
+    function onRoleChange() {
+      const isTeacher = document.getElementById("roleSelect").value === "teacher";
+      document.getElementById("studentWrap").classList.toggle("hidden", isTeacher);
+      document.getElementById("teacherWrap").classList.toggle("hidden", !isTeacher);
+    }
+
+    function login() {
+      const role = document.getElementById("roleSelect").value;
+      if (role === "teacher") {
+        if (document.getElementById("pinInput").value !== TEACHER_PIN) {
+          return alert("PIN-kod noto‘g‘ri! Standart PIN: 2027");
+        }
+        SESSION = { role: "teacher", name: "Ustoz (Nazoratchi)" };
+      } else {
+        SESSION = { role: "student", name: document.getElementById("studentSelect").value };
+      }
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("appBox").classList.remove("hidden");
+      render();
+    }
+
+    function logout() {
+      SESSION = null;
+      document.getElementById("appBox").classList.add("hidden");
+      document.getElementById("loginBox").classList.remove("hidden");
+    }
+
+    function juz(uIdx, dIdx) {
+      return ((dIdx + uIdx) % 30) + 1;
+    }
+
+    function render() {
+      document.getElementById("userTitle").textContent = SESSION.name;
+      document.getElementById("userSub").textContent =
+        SESSION.role === "teacher" ? "Barcha o‘quvchilarning 1 oylik nazorati" : "Shaxsiy 30 kunlik jadval";
+
+      let done = 0, missed = 0;
+      const total = STUDENTS.length * DATES.length;
+
+      let html = `<thead><tr><th class="sticky">Ism-familiya</th><th>O‘qidi</th>` +
+        DATES.map(d => `<th>${d.slice(5)}</th>`).join("") + `</tr></thead><tbody>`;
+
+      STUDENTS.forEach((name, uIdx) => {
+        const editable = SESSION.role === "teacher" || SESSION.name === name;
+        let uDone = 0;
+        const cells = DATES.map((d, dIdx) => {
+          const st = LOGS[`${name}|${d}`] || "";
+          if (st === "done") { uDone++; done++; }
+          if (st === "missed") { missed++; }
+          const cls = st === "done" ? "done" : st === "missed" ? "missed" : "cell";
+          const fn = editable ? `onclick="toggle('${name.replace(/'/g,"\\'")}','${d}')"` : "";
+          return `<td class="${cls}" ${fn}>${juz(uIdx, dIdx)}</td>`;
+        }).join("");
+
+        html += `<tr><td class="sticky">${uIdx + 1}. ${name}</td><td>${uDone}/30</td>${cells}</tr>`;
+      });
+
+      html += `</tbody>`;
+      document.getElementById("grid").innerHTML = html;
+      document.getElementById("pDone").textContent = `O‘qilgan: ${done}`;
+      document.getElementById("pMissed").textContent = `Qolgan: ${missed}`;
+      document.getElementById("pUnset").textContent = `Belgilanmagan: ${total - done - missed}`;
+    }
+
+    function toggle(userName, logDate) {
+      const key = `${userName}|${logDate}`;
+      const cur = LOGS[key] || "";
+      const next = cur === "" ? "done" : cur === "done" ? "missed" : "";
+      if (!next) delete LOGS[key];
+      else LOGS[key] = next;
+      localStorage.setItem("xatmi_logs", JSON.stringify(LOGS));
+      render();
+    }
+
+    init();
+  </script>
+</body>
+</html>
