@@ -1,84 +1,184 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Qishki Xatmi</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #263349;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --border: rgba(148, 163, 184, 0.2);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0; padding: 18px; min-height: 100vh;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #081214; color: #eef7f5;
-      display: flex; align-items: center; justify-content: center;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 14px 32px;
     }
-    .box { width: 100%; max-width: 460px; display: grid; gap: 12px; }
-    .screen { display: none; gap: 12px; }
-    .screen.active { display: grid; }
-    h1, h2 { margin: 0; font-weight: 700; }
-    .warn {
-      padding: 14px; border-radius: 12px;
-      background: rgba(251, 191, 36, 0.12);
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      color: #fde68a; font-size: 14px; line-height: 1.5;
+    .wrap { max-width: 480px; margin: 0 auto; }
+    .header {
+      text-align: center;
+      margin-bottom: 16px;
     }
-    .picked { font-size: 18px; font-weight: 700; color: #eef7f5; }
-    button {
-      width: 100%; padding: 14px 16px; border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.14); background: #132529;
-      color: #eef7f5; font-size: 15px; font-weight: 600; cursor: pointer;
+    .header h1 {
+      font-size: 20px;
+      margin: 0 0 4px;
+      font-weight: 700;
     }
-    button.ok { background: #10b981; color: #04130f; border: none; font-weight: 700; }
-    button.later { background: #1c2e33; color: #cbd5e1; }
-    .list { display: grid; gap: 7px; max-height: 68vh; overflow: auto; }
-    .name-btn { text-align: left; padding: 11px 13px; font-size: 14px; }
-    .juz { font-size: 34px; font-weight: 800; color: #34d399; text-align: center; padding: 10px 0; }
-    .welcome { font-size: 16px; line-height: 1.5; opacity: .92; }
-    .empty { padding: 14px; border-radius: 12px; background: #132529; color: #cbd5e1; font-size: 14px; }
-    .err { color: #fda4af; font-size: 13px; min-height: 18px; word-break: break-word; }
+    .header p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #0b1120; }
+    .btn-ok { background: var(--ok); color: #052e16; }
+    .btn-bad { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .roster-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 62vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .roster-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+      color: var(--text);
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .roster-item span.sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      margin-left: 8px;
+    }
+    .assignment-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .assignment-card:last-child { margin-bottom: 0; }
+    .assignment-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .assignment-status {
+      font-size: 13px;
+      margin-bottom: 10px;
+      color: var(--muted);
+    }
+    .assignment-status.done { color: var(--ok); font-weight: 600; }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .msg {
+      margin-top: 10px;
+      font-size: 13px;
+      text-align: center;
+      min-height: 18px;
+    }
+    .msg.err { color: #fca5a5; }
+    .msg.ok { color: #86efac; }
+    .hidden { display: none !important; }
+    .search {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      margin-left: 6px;
+    }
   </style>
 </head>
 <body>
-  <div class="box">
-    <!-- 1. Kirish -->
-    <div class="screen active" id="s-entry">
+  <div class="wrap">
+    <div class="header">
       <h1>Qishki Xatmi</h1>
-      <button class="ok" id="btn-enter">Kirish</button>
+      <p id="date-label">Yuklanmoqda...</p>
     </div>
 
-    <!-- 2. Ro'yxatdan o'tish: faqat bo'sh ismlar -->
-    <div class="screen" id="s-names">
-      <h2>Ism-familiyangizni tanlang</h2>
-      <div class="list" id="names-list"></div>
+    <!-- 1-ekran: Ism tanlash -->
+    <div id="screen-roster" class="card hidden">
+      <div style="font-size:14px;font-weight:600;margin-bottom:8px;">Ismingizni tanlang</div>
+      <input id="search-input" class="search" type="text" placeholder="Ism bo‘yicha qidirish..." oninput="renderRoster()" />
+      <div id="roster-list" class="roster-list"></div>
     </div>
 
-    <!-- 3. Tasdiqlash -->
-    <div class="screen" id="s-confirm">
-      <h2>Tasdiqlash</h2>
-      <div class="picked" id="confirm-name"></div>
-      <div class="warn">
-        Shu ism-familiyani tanlaysizmi? Diqqat: bot buni eslab qoladi va har kuni shu ism bilan taniydi,
-        buni o‘zgartirib bo‘lmaydi — faqat o‘z ismingizni kiriting.
+    <!-- 2-ekran: Bugungi pora (Dostonbekda 2 ta alohida karta) -->
+    <div id="screen-main" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-size:15px;font-weight:700;" id="user-title"></div>
       </div>
-      <button class="ok" id="btn-accept">Ha, qabul qilaman</button>
-      <button class="later" id="btn-change">Yo‘q, almashtiraman</button>
+      <div id="assignments-box"></div>
+      <button type="button" class="btn btn-ghost" onclick="openRoster()">Ismni almashtirish</button>
     </div>
 
-    <!-- 4. Har kuni kirganda -->
-    <div class="screen" id="s-juz">
-      <div class="welcome" id="welcome-text"></div>
-      <div class="juz" id="juz-text"></div>
-      <button class="ok" id="btn-done">O‘qidim</button>
-      <button class="later" id="btn-later">Endi o‘qiyman</button>
-    </div>
-
-    <div class="err" id="err"></div>
+    <div id="status-msg" class="msg"></div>
   </div>
 
   <script>
     const SUPABASE_URL = "https://aquvhfjejdczckbubjag.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFxdXZoZmplamRjemNrYnViamFnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NDU4ODMsImV4cCI6MjExNDEyMTg4M30.Xw1cDyPk3tXVBy6KEOIfWplsXJh4Sbpplsjlry0cTf4";
+    const SUPABASE_ANON_KEY = "BU_YERGA_OZ_ANON_KEYINGIZNI_QOYING";
     const START_ISO = "2026-12-28";
 
     const ROSTER = [
@@ -92,185 +192,204 @@
       "Yusupov Abdulhamid", "Sodiqov Dostonbek"
     ];
 
+    const DOSTONBEK_INDICES = [0, 29];
+
     const tg = window.Telegram?.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
     const tgUserId = Number(tg?.initDataUnsafe?.user?.id || 0);
-
     let selectedIdx = null;
-    let selectedName = "";
+    let loggedMap = {};
 
-    function show(id) {
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
+    function getTashkentDateISO() {
+      const now = new Date();
+      const tashkent = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Tashkent" }));
+      const y = tashkent.getFullYear();
+      const m = String(tashkent.getMonth() + 1).padStart(2, "0");
+      const d = String(tashkent.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
     }
 
-    function todayTashkent() {
-      return new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Tashkent", year: "numeric", month: "2-digit", day: "2-digit"
-      }).format(new Date());
+    const TODAY_ISO = getTashkentDateISO();
+
+    function getDayIndex(isoDate) {
+      const start = new Date(`${START_ISO}T00:00:00+05:00`);
+      const cur = new Date(`${isoDate}T00:00:00+05:00`);
+      return Math.max(0, Math.min(29, Math.floor((cur - start) / 86400000)));
     }
 
-    function dayIndex(iso) {
-      const a = new Date(`${START_ISO}T00:00:00+05:00`);
-      const b = new Date(`${iso}T00:00:00+05:00`);
-      return Math.max(0, Math.min(29, Math.floor((b - a) / 86400000)));
+    function getJuzForIndex(idx, isoDate) {
+      return ((idx + getDayIndex(isoDate)) % 30) + 1;
     }
 
-    function juzFor(idx, iso) {
-      return ((idx + dayIndex(iso)) % 30) + 1;
+    function getAssignedIndices(idx) {
+      if (DOSTONBEK_INDICES.includes(idx)) return DOSTONBEK_INDICES;
+      return [idx];
     }
 
-    function friendlyError(raw) {
-      const s = String(raw || "");
-      if (s.includes("SLOT_ALREADY_CLAIMED")) {
-        return "Bu ism allaqachon boshqa foydalanuvchi tomonidan band qilingan. Xato bo‘lsa, ustozga murojaat qiling.";
-      }
-      if (s.includes("USER_ALREADY_BOUND_TO_OTHER_SLOT")) {
-        return "Sizning akkauntingiz allaqachon boshqa ismga biriktirilgan.";
-      }
-      return s;
+    function setMsg(text, type = "") {
+      const el = document.getElementById("status-msg");
+      el.textContent = text || "";
+      el.className = "msg" + (type ? " " + type : "");
     }
 
-    async function rpc(fn, body) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
-        method: "POST",
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(body)
-      });
-      if (!res.ok) throw new Error(await res.text());
-      const txt = await res.text();
-      return txt ? JSON.parse(txt) : null;
+    function sbHeaders() {
+      return {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        "Content-Type": "application/json"
+      };
     }
 
-    async function findBoundSlot() {
-      if (tgUserId <= 0) return null;
-      const url = `${SUPABASE_URL}/rest/v1/roster_claims?telegram_user_id=eq.${tgUserId}&select=user_idx,user_name&limit=1`;
-      const res = await fetch(url, {
-        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
-      });
-      if (!res.ok) return null;
-      const rows = await res.json();
-      return rows && rows.length ? rows[0] : null;
+    async function loadTodayLogs() {
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/juz_logs?log_date=eq.${TODAY_ISO}&select=user_idx,status`,
+          { headers: sbHeaders() }
+        );
+        if (!res.ok) return;
+        const rows = await res.json();
+        loggedMap = {};
+        for (const r of rows) {
+          const st = String(r.status || "").toLowerCase();
+          if (["done", "read", "completed", "ok", "true", "1"].includes(st)) {
+            loggedMap[Number(r.user_idx)] = "done";
+          } else {
+            loggedMap[Number(r.user_idx)] = "unread";
+          }
+        }
+      } catch (_) {}
     }
 
-    async function getClaimedIndices() {
-      const url = `${SUPABASE_URL}/rest/v1/roster_claims?select=user_idx`;
-      const res = await fetch(url, {
-        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
-      });
-      if (!res.ok) return new Set();
-      const rows = await res.json();
-      return new Set((rows || []).map(r => Number(r.user_idx)));
+    function openRoster() {
+      document.getElementById("screen-main").classList.add("hidden");
+      document.getElementById("screen-roster").classList.remove("hidden");
+      setMsg("");
+      renderRoster();
     }
 
-    function openDailyScreen(idx, name) {
-      selectedIdx = Number(idx);
-      selectedName = name || ROSTER[selectedIdx];
-      const today = todayTashkent();
-      const juz = juzFor(selectedIdx, today);
-      document.getElementById("welcome-text").textContent =
-        `Xush kelibsiz, ${selectedName}! Bugun sizga ${juz}-pora. O‘qidingizmi yoki yo‘qmi?`;
-      document.getElementById("juz-text").textContent = `${juz}-pora`;
-      show("s-juz");
+    function openMain(idx) {
+      selectedIdx = idx;
+      localStorage.setItem("qishki_xatmi_idx", String(idx));
+      document.getElementById("screen-roster").classList.add("hidden");
+      document.getElementById("screen-main").classList.remove("hidden");
+
+      const isDostonbek = DOSTONBEK_INDICES.includes(idx);
+      document.getElementById("user-title").innerHTML = isDostonbek
+        ? `Sodiqov Dostonbek <span class="badge">2 pora</span>`
+        : ROSTER[idx];
+
+      renderAssignments();
     }
 
-    function exitMiniApp() {
-      if (tg?.close) tg.close();
-      else window.close();
-    }
+    function renderRoster() {
+      const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
+      const box = document.getElementById("roster-list");
 
-    async function renderAvailableNames() {
-      const claimed = await getClaimedIndices();
-      const list = document.getElementById("names-list");
-      list.innerHTML = "";
-
-      let count = 0;
+      const items = [];
       ROSTER.forEach((name, idx) => {
-        if (claimed.has(idx)) return; // band bo'lgan ism ko'rsatilmaydi
-        count += 1;
-        const b = document.createElement("button");
-        b.className = "name-btn";
-        b.textContent = `${idx + 1}. ${name}`;
-        b.onclick = () => {
-          document.getElementById("err").textContent = "";
-          selectedIdx = idx;
-          selectedName = name;
-          document.getElementById("confirm-name").textContent = `${idx + 1}. ${name}`;
-          show("s-confirm");
-        };
-        list.appendChild(b);
+        if (idx === 29) return; // Dostonbek bitta qatorda ko'rinsin (tanlaganda 2 pora chiqadi)
+        if (q && !name.toLowerCase().includes(q)) return;
+        const isDostonbek = idx === 0;
+        const sub = isDostonbek
+          ? `${getJuzForIndex(0, TODAY_ISO)} va ${getJuzForIndex(29, TODAY_ISO)}-pora`
+          : `${getJuzForIndex(idx, TODAY_ISO)}-pora`;
+        items.push(`
+          <button type="button" class="roster-item" onclick="openMain(${idx})">
+            <span>${idx + 1}. ${name}</span>
+            <span class="sub">${sub}</span>
+          </button>
+        `);
       });
 
-      if (count === 0) {
-        const div = document.createElement("div");
-        div.className = "empty";
-        div.textContent = "Barcha ismlar band qilingan. Xato bo‘lsa, ustozga murojaat qiling.";
-        list.appendChild(div);
+      box.innerHTML = items.join("") || `<div style="color:#94a3b8;text-align:center;padding:12px;">Topilmadi</div>`;
+    }
+
+    function renderAssignments() {
+      const box = document.getElementById("assignments-box");
+      const indices = getAssignedIndices(selectedIdx);
+
+      box.innerHTML = indices.map((idx, i) => {
+        const juz = getJuzForIndex(idx, TODAY_ISO);
+        const isDone = loggedMap[idx] === "done";
+        const label = indices.length === 2 ? `${i + 1}-topshiriq: ${juz}-pora` : `Bugungi topshiriq: ${juz}-pora`;
+
+        return `
+          <div class="assignment-card">
+            <div class="assignment-title">${label}</div>
+            <div class="assignment-status ${isDone ? "done" : ""}">
+              Holat: ${isDone ? "O‘qildi ✓" : "Hali o‘qilmagan"}
+            </div>
+            <div class="actions">
+              <button type="button" class="btn btn-ok" onclick="markStatus(${idx}, 'done', this)">
+                O‘qidim
+              </button>
+              <button type="button" class="btn btn-bad" onclick="markStatus(${idx}, 'unread', this)">
+                O‘qimadim
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function markStatus(idx, status, btn) {
+      setMsg("Saqlanmoqda...");
+      const allBtns = document.querySelectorAll(".assignment-card button");
+      allBtns.forEach(b => b.disabled = true);
+
+      try {
+        const juz = getJuzForIndex(idx, TODAY_ISO);
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_juz_status`, {
+          method: "POST",
+          headers: sbHeaders(),
+          body: JSON.stringify({
+            p_user_idx: idx,
+            p_user_name: ROSTER[idx],
+            p_log_date: TODAY_ISO,
+            p_juz: juz,
+            p_status: status,
+            p_telegram_user_id: tgUserId > 0 ? tgUserId : null
+          })
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(errText || "Saqlashda xatolik");
+        }
+
+        loggedMap[idx] = status;
+        renderAssignments();
+        setMsg(
+          status === "done"
+            ? `${juz}-pora o‘qildi deb belgilandi — guruh yangilandi.`
+            : `${juz}-pora o‘qilmagan deb belgilandi — guruh yangilandi.`,
+          "ok"
+        );
+      } catch (e) {
+        setMsg("Xato: " + (e.message || e), "err");
+      } finally {
+        const currentBtns = document.querySelectorAll(".assignment-card button");
+        currentBtns.forEach(b => b.disabled = false);
       }
     }
 
-    async function finish(status) {
-      const today = todayTashkent();
-      const juz = juzFor(selectedIdx, today);
-      try {
-        if (tgUserId > 0) {
-          await rpc("submit_juz_status", {
-            p_user_idx: selectedIdx, p_user_name: selectedName,
-            p_log_date: today, p_juz: juz, p_status: status,
-            p_telegram_user_id: tgUserId
-          });
-        }
-        if (tg?.sendData) {
-          tg.sendData(JSON.stringify({ idx: selectedIdx, status, date: today, juz }));
-        }
-        exitMiniApp();
-      } catch (e) {
-        document.getElementById("err").textContent = friendlyError(e.message);
+    async function init() {
+      document.getElementById("date-label").textContent = `Sana: ${TODAY_ISO}`;
+      await loadTodayLogs();
+
+      const saved = localStorage.getItem("qishki_xatmi_idx");
+      if (saved !== null && Number.isInteger(Number(saved)) && Number(saved) >= 0 && Number(saved) < ROSTER.length) {
+        openMain(Number(saved));
+      } else {
+        openRoster();
       }
     }
 
-    document.getElementById("btn-enter").onclick = async () => {
-      document.getElementById("err").textContent = "";
-      try {
-        const bound = await findBoundSlot();
-        if (bound) {
-          openDailyScreen(bound.user_idx, bound.user_name);
-        } else {
-          await renderAvailableNames();
-          show("s-names");
-        }
-      } catch (e) {
-        document.getElementById("err").textContent = friendlyError(e.message);
-      }
-    };
-
-    document.getElementById("btn-accept").onclick = async () => {
-      document.getElementById("err").textContent = "";
-      try {
-        if (tgUserId > 0) {
-          await rpc("claim_roster_slot", {
-            p_user_idx: selectedIdx, p_user_name: selectedName, p_telegram_user_id: tgUserId
-          });
-        }
-        openDailyScreen(selectedIdx, selectedName);
-      } catch (e) {
-        document.getElementById("err").textContent = friendlyError(e.message);
-      }
-    };
-
-    document.getElementById("btn-change").onclick = async () => {
-      selectedIdx = null;
-      selectedName = "";
-      await renderAvailableNames();
-      show("s-names");
-    };
-
-    document.getElementById("btn-done").onclick = () => finish("done");
-    document.getElementById("btn-later").onclick = () => finish("missed");
+    init();
   </script>
 </body>
 </html>
