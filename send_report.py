@@ -66,7 +66,8 @@ def get_saved_message_id(sb_url: str, key: str, chat_id: int, report_date: str) 
         f"?chat_id=eq.{chat_id}&report_date=eq.{report_date}&select=message_id&limit=1"
     )
     r = requests.get(url, headers=sb_headers(key), timeout=20)
-    r.raise_for_status()
+    if r.status_code != 200:
+        return None
     rows = r.json()
     if rows and rows[0].get("message_id") is not None:
         return int(rows[0]["message_id"])
@@ -83,7 +84,6 @@ def save_message_id(sb_url: str, key: str, chat_id: int, report_date: str, messa
     }
     r = requests.post(url, headers=sb_headers(key), json=payload, timeout=20)
     if r.status_code >= 400:
-        # Agar RPC nomi boshqacha bo'lsa, jadvalga to'g'ridan-to'g'ri upsert
         fallback_url = f"{sb_url}/rest/v1/group_report_messages?on_conflict=chat_id,report_date"
         fb_headers = sb_headers(key)
         fb_headers["Prefer"] = "resolution=merge-duplicates,return=minimal"
@@ -121,10 +121,11 @@ def build_report_text(report_date: str, done_indices: set[int], is_final: bool) 
     unread_lines = []
     for idx, name in enumerate(ROSTER):
         juz = juz_for(idx, report_date)
+        line = f"{idx + 1}. {name} — {juz}-pora"
         if idx in done_indices:
-            done_lines.append(f"{idx + 1}. {name} — {juz}-pora")
+            done_lines.append(line)
         else:
-            unread_lines.append(f"{idx + 1}. {name} — {juz}-pora")
+            unread_lines.append(line)
 
     header = "YAKUNIY HISOBOT" if is_final else "KUNLIK XATMI HISOBOTI"
     lines = [
