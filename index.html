@@ -17,6 +17,13 @@
     .screen { display: none; gap: 12px; }
     .screen.active { display: grid; }
     h1, h2 { margin: 0; font-weight: 700; }
+    .warn {
+      padding: 14px; border-radius: 12px;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: #fde68a; font-size: 14px; line-height: 1.5;
+    }
+    .picked { font-size: 18px; font-weight: 700; color: #eef7f5; }
     button {
       width: 100%; padding: 14px 16px; border-radius: 12px;
       border: 1px solid rgba(255,255,255,0.14); background: #132529;
@@ -24,14 +31,10 @@
     }
     button.ok { background: #10b981; color: #04130f; border: none; font-weight: 700; }
     button.later { background: #1c2e33; color: #cbd5e1; }
-    button.wrong {
-      background: transparent; color: #fda4af;
-      border: 1px solid rgba(253, 164, 175, 0.35);
-      font-size: 13px; padding: 10px 12px;
-    }
     .list { display: grid; gap: 7px; max-height: 68vh; overflow: auto; }
     .name-btn { text-align: left; padding: 11px 13px; font-size: 14px; }
-    .juz { font-size: 36px; font-weight: 800; color: #34d399; text-align: center; padding: 12px 0; }
+    .juz { font-size: 34px; font-weight: 800; color: #34d399; text-align: center; padding: 10px 0; }
+    .welcome { font-size: 16px; line-height: 1.5; opacity: .92; }
     .err { color: #fda4af; font-size: 13px; min-height: 18px; word-break: break-word; }
   </style>
 </head>
@@ -43,19 +46,30 @@
       <button class="ok" id="btn-enter">Kirish</button>
     </div>
 
-    <!-- 2. 30 ta ism-familiya -->
+    <!-- 2. Ro'yxatdan o'tish: ism-familiya tanlash -->
     <div class="screen" id="s-names">
-      <h2>Ismingizni tanlang</h2>
+      <h2>Ism-familiyangizni tanlang</h2>
       <div class="list" id="names-list"></div>
     </div>
 
-    <!-- 3. Bugun sizga bu pora + O'qidim / Endi o'qiyman + Adashibman -->
+    <!-- 3. Tasdiqlash -->
+    <div class="screen" id="s-confirm">
+      <h2>Tasdiqlash</h2>
+      <div class="picked" id="confirm-name"></div>
+      <div class="warn">
+        Shu ism-familiyani tanlaysizmi? Diqqat: bot buni eslab qoladi va har kuni shu ism bilan taniydi,
+        buni o‘zgartirib bo‘lmaydi — faqat o‘z ismingizni kiriting.
+      </div>
+      <button class="ok" id="btn-accept">Ha, qabul qilaman</button>
+      <button class="later" id="btn-change">Yo‘q, almashtiraman</button>
+    </div>
+
+    <!-- 4. Har kuni kirganda -->
     <div class="screen" id="s-juz">
-      <div id="who" style="opacity:.75;font-size:14px;"></div>
+      <div class="welcome" id="welcome-text"></div>
       <div class="juz" id="juz-text"></div>
       <button class="ok" id="btn-done">O‘qidim</button>
       <button class="later" id="btn-later">Endi o‘qiyman</button>
-      <button class="wrong" id="btn-wrong">Adashibman</button>
     </div>
 
     <div class="err" id="err"></div>
@@ -82,6 +96,7 @@
     const tgUserId = Number(tg?.initDataUnsafe?.user?.id || 0);
 
     let selectedIdx = null;
+    let selectedName = "";
 
     function show(id) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -115,6 +130,30 @@
         body: JSON.stringify(body)
       });
       if (!res.ok) throw new Error(await res.text());
+      const txt = await res.text();
+      return txt ? JSON.parse(txt) : null;
+    }
+
+    async function findBoundSlot() {
+      if (tgUserId <= 0) return null;
+      const url = `${SUPABASE_URL}/rest/v1/roster_claims?telegram_user_id=eq.${tgUserId}&select=user_idx,user_name&limit=1`;
+      const res = await fetch(url, {
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+      });
+      if (!res.ok) return null;
+      const rows = await res.json();
+      return rows && rows.length ? rows[0] : null;
+    }
+
+    function openDailyScreen(idx, name) {
+      selectedIdx = Number(idx);
+      selectedName = name || ROSTER[selectedIdx];
+      const today = todayTashkent();
+      const juz = juzFor(selectedIdx, today);
+      document.getElementById("welcome-text").textContent =
+        `Xush kelibsiz, ${selectedName}! Bugun sizga ${juz}-pora. O‘qidingizmi yoki yo‘qmi?`;
+      document.getElementById("juz-text").textContent = `${juz}-pora`;
+      show("s-juz");
     }
 
     function exitMiniApp() {
@@ -129,23 +168,12 @@
         const b = document.createElement("button");
         b.className = "name-btn";
         b.textContent = `${idx + 1}. ${name}`;
-        b.onclick = async () => {
+        b.onclick = () => {
           document.getElementById("err").textContent = "";
-          try {
-            if (tgUserId > 0) {
-              await rpc("claim_roster_slot", {
-                p_user_idx: idx, p_user_name: name, p_telegram_user_id: tgUserId
-              });
-            }
-            selectedIdx = idx;
-            const today = todayTashkent();
-            const juz = juzFor(idx, today);
-            document.getElementById("who").textContent = `${idx + 1}. ${name}`;
-            document.getElementById("juz-text").textContent = `Bugun sizga bu pora: ${juz}-juz`;
-            show("s-juz");
-          } catch (e) {
-            document.getElementById("err").textContent = e.message;
-          }
+          selectedIdx = idx;
+          selectedName = name;
+          document.getElementById("confirm-name").textContent = `${idx + 1}. ${name}`;
+          show("s-confirm");
         };
         list.appendChild(b);
       });
@@ -157,7 +185,7 @@
       try {
         if (tgUserId > 0) {
           await rpc("submit_juz_status", {
-            p_user_idx: selectedIdx, p_user_name: ROSTER[selectedIdx],
+            p_user_idx: selectedIdx, p_user_name: selectedName,
             p_log_date: today, p_juz: juz, p_status: status,
             p_telegram_user_id: tgUserId
           });
@@ -171,25 +199,44 @@
       }
     }
 
-    document.getElementById("btn-enter").onclick = () => {
-      renderNames();
-      show("s-names");
-    };
-    document.getElementById("btn-done").onclick = () => finish("done");
-    document.getElementById("btn-later").onclick = () => finish("missed");
-    document.getElementById("btn-wrong").onclick = async () => {
+    document.getElementById("btn-enter").onclick = async () => {
       document.getElementById("err").textContent = "";
       try {
-        if (tgUserId > 0) {
-          await rpc("release_my_roster_slot", { p_telegram_user_id: tgUserId });
+        const bound = await findBoundSlot();
+        if (bound) {
+          openDailyScreen(bound.user_idx, bound.user_name);
+        } else {
+          renderNames();
+          show("s-names");
         }
-        selectedIdx = null;
-        renderNames();
-        show("s-names");
       } catch (e) {
         document.getElementById("err").textContent = e.message;
       }
     };
+
+    document.getElementById("btn-accept").onclick = async () => {
+      document.getElementById("err").textContent = "";
+      try {
+        if (tgUserId > 0) {
+          await rpc("claim_roster_slot", {
+            p_user_idx: selectedIdx, p_user_name: selectedName, p_telegram_user_id: tgUserId
+          });
+        }
+        openDailyScreen(selectedIdx, selectedName);
+      } catch (e) {
+        document.getElementById("err").textContent = e.message;
+      }
+    };
+
+    document.getElementById("btn-change").onclick = () => {
+      selectedIdx = null;
+      selectedName = "";
+      renderNames();
+      show("s-names");
+    };
+
+    document.getElementById("btn-done").onclick = () => finish("done");
+    document.getElementById("btn-later").onclick = () => finish("missed");
   </script>
 </body>
 </html>
