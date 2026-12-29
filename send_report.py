@@ -1,10 +1,16 @@
+import datetime
+import json
 import os
-import sys
-import time
-from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
+
+TZ = ZoneInfo("Asia/Tashkent")
+CHAT_ID = -1005939404425
+TEACHER_ID = 6195052653
+START_ISO = "2026-12-28"
+
+DEFAULT_SUPABASE_URL = "https://aquvhfjejdczckbubjag.supabase.co"
+MINIAPP_LINK = "https://t.me/Xatmdambot?startapp=1"
 
 ROSTER = [
     "Sodiqov Dostonbek", "Abduvosiyev Adhamjon", "Asqarov Muhammadyusuf", "Ismoilov Abduraxim",
@@ -17,141 +23,201 @@ ROSTER = [
     "Yusupov Abdulhamid", "Sodiqov Dostonbek",
 ]
 
-START_DATE = datetime(2026, 12, 28, tzinfo=timezone(timedelta(hours=5)))
-GROUP_ID = int(os.environ.get("GROUP_CHAT_ID", "-1005939404425"))
-TEACHER_ID = 6195052653
-SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://aquvhfjejdczckbubjag.supabase.co").strip()
-SUPABASE_ANON_KEY = os.environ.get("SUPABASE_ANON_KEY", "").strip() or (
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFxdXZoZmplamRjemNrYnViamFnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NDU4ODMsImV4cCI6MjExNDEyMTg4M30.Xw1cDyPk3tXVBy6KEOIfWplsXJh4Sbpplsjlry0cTf4"
-)
+REPLY_MARKUP = json.dumps({
+    "inline_keyboard": [
+        [{"text": "Qishki Xatmi — Kirish", "url": MINIAPP_LINK}]
+    ]
+})
 
 
-def require_env(name: str) -> str:
-    val = os.environ.get(name, "").strip()
-    if not val:
-        print(f"ERROR: Missing required env var {name}", file=sys.stderr)
-        sys.exit(1)
-    return val
+def env_first(*names: str, default: str = "") -> str:
+    for name in names:
+        val = (os.environ.get(name) or "").strip()
+        if val:
+            return val
+    return default
 
 
-def build_session() -> requests.Session:
-    retry = Retry(
-        total=4,
-        connect=4,
-        read=4,
-        backoff_factor=1.5,
-        status_forcelist=(429, 500, 502, 503, 504),
-        allowed_methods=("GET", "POST"),
-        raise_on_status=False,
+def now_tashkent() -> datetime.datetime:
+    return datetime.datetime.now(TZ)
+
+
+def day_index(report_date: str) -> int:
+    start = datetime.date.fromisoformat(START_ISO)
+    current = datetime.date.fromisoformat(report_date)
+    return max(0, min(29, (current - start).days))
+
+
+def juz_for(idx: int, report_date: str) -> int:
+    return ((idx + day_index(report_date)) % 30) + 1
+
+
+def sb_headers(key: str) -> dict:
+    return {
+        "apikey": key,
+        "Authorization": f"Bearer {key}",
+        "Content-Type": "application/json",
+    }
+
+
+def get_saved_message_id(sb_url: str, key: str, chat_id: int, report_date: str) -> int | None:
+    url = (
+        f"{sb_url}/rest/v1/group_report_messages"
+        f"?chat_id=eq.{chat_id}&report_date=eq.{report_date}&select=message_id&limit=1"
     )
-    adapter = HTTPAdapter(max_retries=retry)
-    session = requests.Session()
-    session.mount("https://", adapter)
-    session.mount("http://", adapter)
-    session.headers.update({"Connection": "close"})
-    return session
+    r = requests.get(url, headers=sb_headers(key), timeout=20)
+    r.raise_for_status()
+    rows = r.json()
+    if rows and rows[0].get("message_id") is not None:
+        return int(rows[0]["message_id"])
+    return None
 
 
-def tg_post(session: requests.Session, token: str, method: str, payload: dict) -> dict:
-    url = f"https://api.telegram.org/bot{token.strip()}/{method}"
-    last_err = None
-    for attempt in range(1, 5):
-        try:
-            resp = session.post(url, json=payload, timeout=30)
-            data = resp.json() if resp.content else {}
-            if resp.ok and data.get("ok"):
-                return data
-            last_err = f"HTTP {resp.status_code}: {data}"
-        except Exception as exc:
-            last_err = str(exc)
-        time.sleep(attempt * 2)
-    raise RuntimeError(f"Telegram {method} failed after retries: {last_err}")
+def save_message_id(sb_url: str, key: str, chat_id: int, report_date: str, message_id: int, pinned: bool) -> None:
+    url = f"{sb_url}/rest/v1/rpc/upsert_group_report_message"
+    payload = {
+        "p_chat_id": chat_id,
+        "p_report_date": report_date,
+        "p_message_id": message_id,
+        "p_pinned": pinned,
+    }
+    r = requests.post(url, headers=sb_headers(key), json=payload, timeout=20)
+    if r.status_code >= 400:
+        # Agar RPC nomi boshqacha bo'lsa, jadvalga to'g'ridan-to'g'ri upsert
+        fallback_url = f"{sb_url}/rest/v1/group_report_messages?on_conflict=chat_id,report_date"
+        fb_headers = sb_headers(key)
+        fb_headers["Prefer"] = "resolution=merge-duplicates,return=minimal"
+        fb = requests.post(
+            fallback_url,
+            headers=fb_headers,
+            json={
+                "chat_id": chat_id,
+                "report_date": report_date,
+                "message_id": message_id,
+                "pinned": pinned,
+            },
+            timeout=20,
+        )
+        fb.raise_for_status()
 
 
-def fetch_done_indices(session: requests.Session, date_str: str) -> set[int]:
-    last_err = None
-    for attempt in range(1, 4):
-        try:
-            resp = session.get(
-                f"{SUPABASE_URL}/rest/v1/logs",
-                params={"log_date": f"eq.{date_str}", "status": "eq.done", "select": "user_idx,user_name"},
-                headers={
-                    "apikey": SUPABASE_ANON_KEY,
-                    "Authorization": f"Bearer {SUPABASE_ANON_KEY}",
-                },
-                timeout=25,
-            )
-            resp.raise_for_status()
-            rows = resp.json()
-            done = set()
-            for r in rows:
-                idx = r.get("user_idx")
-                if idx is not None:
-                    done.add(int(idx))
-            return done
-        except Exception as exc:
-            last_err = str(exc)
-            time.sleep(attempt * 2)
-    raise RuntimeError(f"Supabase logs fetch failed: {last_err}")
+def get_done_indices(sb_url: str, key: str, report_date: str) -> set[int]:
+    done: set[int] = set()
+    for table in ("juz_logs", "daily_logs", "report_logs"):
+        url = f"{sb_url}/rest/v1/{table}?log_date=eq.{report_date}&select=user_idx,status"
+        r = requests.get(url, headers=sb_headers(key), timeout=15)
+        if r.status_code == 200:
+            for row in r.json():
+                status = str(row.get("status") or "").lower()
+                if status in ("done", "read", "completed", "ok", "true", "1"):
+                    if row.get("user_idx") is not None:
+                        done.add(int(row["user_idx"]))
+            break
+    return done
+
+
+def build_report_text(report_date: str, done_indices: set[int], is_final: bool) -> str:
+    done_lines = []
+    unread_lines = []
+    for idx, name in enumerate(ROSTER):
+        juz = juz_for(idx, report_date)
+        if idx in done_indices:
+            done_lines.append(f"{idx + 1}. {name} — {juz}-pora")
+        else:
+            unread_lines.append(f"{idx + 1}. {name} — {juz}-pora")
+
+    header = "YAKUNIY HISOBOT" if is_final else "KUNLIK XATMI HISOBOTI"
+    lines = [
+        f"{header} ({report_date})",
+        f"O‘qiganlar: {len(done_lines)}/{len(ROSTER)}",
+        "",
+        "O‘qiganlar:",
+        *(done_lines or ["— Hali yo‘q"]),
+        "",
+        "O‘qimaganlar:",
+        *(unread_lines or ["— Barchasi o‘qilgan"]),
+    ]
+    return "\n".join(lines)
+
+
+def tg_pin(bot_token: str, chat_id: int, message_id: int) -> None:
+    requests.post(
+        f"https://api.telegram.org/bot{bot_token}/pinChatMessage",
+        json={"chat_id": chat_id, "message_id": message_id, "disable_notification": True},
+        timeout=20,
+    )
+
+
+def tg_send_or_edit(bot_token: str, chat_id: int, text: str, message_id: int | None = None) -> tuple[int, bool]:
+    base = f"https://api.telegram.org/bot{bot_token}"
+    if message_id:
+        r = requests.post(
+            f"{base}/editMessageText",
+            json={
+                "chat_id": chat_id,
+                "message_id": message_id,
+                "text": text,
+                "reply_markup": REPLY_MARKUP,
+            },
+            timeout=20,
+        )
+        data = r.json()
+        if data.get("ok"):
+            return message_id, False
+        desc = (data.get("description") or "").lower()
+        if "message is not modified" in desc:
+            return message_id, False
+
+    r = requests.post(
+        f"{base}/sendMessage",
+        json={
+            "chat_id": chat_id,
+            "text": text,
+            "reply_markup": REPLY_MARKUP,
+        },
+        timeout=20,
+    )
+    r.raise_for_status()
+    new_id = int(r.json()["result"]["message_id"])
+    return new_id, True
+
+
+def tg_send_direct(bot_token: str, chat_id: int, text: str) -> None:
+    requests.post(
+        f"https://api.telegram.org/bot{bot_token}/sendMessage",
+        json={"chat_id": chat_id, "text": text},
+        timeout=20,
+    )
 
 
 def main() -> None:
-    bot_token = require_env("BOT_TOKEN")
-    teacher_pin = os.environ.get("TEACHER_PIN", "").strip()
+    bot_token = env_first("BOT_TOKEN", "TELEGRAM_BOT_TOKEN")
+    sb_url = env_first("SUPABASE_URL", default=DEFAULT_SUPABASE_URL).rstrip("/")
+    sb_key = env_first("SUPABASE_SERVICE_KEY", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_ANON_KEY")
 
-    tz_plus_5 = timezone(timedelta(hours=5))
-    now = datetime.now(tz_plus_5)
-    today_str = now.strftime("%Y-%m-%d")
-    day_idx = max(0, min(29, (now.date() - START_DATE.date()).days))
+    if not bot_token:
+        raise RuntimeError("BOT_TOKEN topilmadi")
+    if not sb_key:
+        raise RuntimeError("SUPABASE_SERVICE_KEY yoki SUPABASE_ANON_KEY topilmadi")
 
-    session = build_session()
-    done_indices = fetch_done_indices(session, today_str)
-
-    done_lines, missing_lines = [], []
-    for i, name in enumerate(ROSTER):
-        juz = ((i + day_idx) % 30) + 1
-        line = f"{i + 1}. {name} ({juz}-juz)"
-        if i in done_indices:
-            done_lines.append(line)
-        else:
-            missing_lines.append(line)
-
-    text = (
-        f"Qishki Xatmi yakuniy hisobot — {today_str}\n"
-        f"Bajarildi: {len(done_lines)}/{len(ROSTER)}\n\n"
-        f"O‘qiganlar:\n" + ("\n".join(done_lines) if done_lines else "—") + "\n\n"
-        f"O‘qimaganlar ({len(missing_lines)}):\n" + ("\n".join(missing_lines) if missing_lines else "Barchasi yakunladi.")
+    now = now_tashkent()
+    report_date = now.strftime("%Y-%m-%d")
+    is_final = (now.hour == 23 and now.minute >= 50) or (
+        env_first("REPORT_MODE").lower() == "final"
     )
 
-    sent = tg_post(session, bot_token, "sendMessage", {"chat_id": GROUP_ID, "text": text})
-    msg_id = sent["result"]["message_id"]
+    done_indices = get_done_indices(sb_url, sb_key, report_date)
+    text = build_report_text(report_date, done_indices, is_final=is_final)
 
-    try:
-        tg_post(
-            session,
-            bot_token,
-            "pinChatMessage",
-            {"chat_id": GROUP_ID, "message_id": msg_id, "disable_notification": True},
-        )
-    except Exception as exc:
-        print(f"WARN: pinChatMessage failed: {exc}", file=sys.stderr)
-        tg_post(
-            session,
-            bot_token,
-            "sendMessage",
-            {
-                "chat_id": TEACHER_ID,
-                "text": f"Pin xatosi ({today_str}): guruhda can_pin_messages huquqini tekshiring. {exc}",
-            },
-        )
+    existing_id = get_saved_message_id(sb_url, sb_key, CHAT_ID, report_date)
+    msg_id, created_new = tg_send_or_edit(bot_token, CHAT_ID, text, existing_id)
 
-    if teacher_pin:
-        tg_post(
-            session,
-            bot_token,
-            "sendMessage",
-            {"chat_id": TEACHER_ID, "text": f"Ustoz PIN-kodi ({today_str}): {teacher_pin}"},
-        )
+    if created_new:
+        tg_pin(bot_token, CHAT_ID, msg_id)
+        save_message_id(sb_url, sb_key, CHAT_ID, report_date, msg_id, pinned=True)
+
+    if is_final:
+        tg_send_direct(bot_token, TEACHER_ID, text)
 
 
 if __name__ == "__main__":
