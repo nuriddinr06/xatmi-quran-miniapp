@@ -2,8 +2,8 @@ name: Daily Khatmi Report
 
 on:
   schedule:
-    - cron: "1 19 * * *"    # 00:01 Toshkent (+05) — yangi kun ro'yxatini yaratish va pin qilish
-    - cron: "59 18 * * *"   # 23:59 Toshkent (+05) — kunlik yakuniy hisobot
+    - cron: "8 19 * * *"    # 00:08 Toshkent (+05)
+    - cron: "59 18 * * *"   # 23:59 Toshkent (+05)
   workflow_dispatch:
     inputs:
       force_dispatch:
