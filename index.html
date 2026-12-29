@@ -3,187 +3,180 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Xatmi Qur'on Mini App</title>
+  <title>Xatmi Qur'on — Kuzatuv</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --bg:#0b1220; --card:#131d33; --text:#f8fafc; --muted:#94a3b8; --accent:#10b981; --danger:#ef4444; --line:#26344f; }
-    body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); padding:12px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:10px; }
-    select, input, button { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:#0b1220; color:var(--text); margin-top:8px; box-sizing:border-box; font-size:14px; }
-    button.primary { background:var(--accent); color:#052e16; font-weight:700; border:none; cursor:pointer; }
-    .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
-    .pill { background:#0b1220; border:1px solid var(--line); padding:6px 10px; border-radius:999px; font-size:12px; }
-    .grid-wrap { overflow:auto; max-height:62vh; border:1px solid var(--line); border-radius:10px; }
-    table { border-collapse:collapse; font-size:12px; min-width:980px; }
-    th, td { border:1px solid var(--line); padding:6px; text-align:center; white-space:nowrap; }
-    th { position:sticky; top:0; background:#131d33; z-index:2; }
-    .sticky { position:sticky; left:0; background:#131d33; z-index:1; text-align:left; }
-    .done { background:#065f46; color:#ecfdf5; font-weight:700; cursor:pointer; }
-    .missed { background:#7f1d1d; color:#fef2f2; cursor:pointer; }
-    .cell { cursor:pointer; }
-    .hidden { display:none; }
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 600px; margin: 0 auto; }
+    h1 { font-size: 1.4rem; margin-bottom: 4px; text-align: center; }
+    .subtitle { font-size: 0.85rem; color: var(--muted); text-align: center; margin-bottom: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    input, select, button {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 0.95rem;
+    }
+    button { background: var(--accent); border: none; font-weight: 600; cursor: pointer; margin-top: 10px; }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: #334155; margin-top: 8px; }
+    button.danger { background: var(--danger); }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .row:last-child { border-bottom: none; }
+    .badge { padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; }
+    .badge.done { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .badge.pending { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .hidden { display: none; }
+    .status-msg { text-align: center; font-size: 0.85rem; color: #34d399; margin-top: 8px; }
+    .error-msg { text-align: center; font-size: 0.85rem; color: #f87171; margin-top: 8px; }
   </style>
 </head>
 <body>
-  <div id="loginBox" class="card">
-    <h3 style="margin:0 0 4px;">Xatmi Qur'on — Kirish</h3>
-    <div style="color:var(--muted);font-size:12px;">1 ta Ustoz yoki ro‘yxatdagi o‘quvchini tanlang</div>
+  <h1>Xatmi Qur'on</h1>
+  <div class="subtitle">28.12.2026 – 26.01.2027 (30 kun)</div>
 
-    <select id="roleSelect" onchange="onRoleChange()">
-      <option value="student">O‘quvchi</option>
-      <option value="teacher">Ustoz (Nazoratchi)</option>
-    </select>
-
-    <div id="studentWrap">
-      <select id="studentSelect"></select>
-    </div>
-
-    <div id="teacherWrap" class="hidden">
-      <input id="pinInput" type="password" placeholder="Ustoz PIN-kodi (standart: 2027)" />
-    </div>
-
-    <button class="primary" onclick="login()">Davom etish</button>
+  <div class="card">
+    <label for="dateInput">Sana</label>
+    <input type="date" id="dateInput" />
   </div>
 
-  <div id="appBox" class="hidden">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <div>
-          <div id="userTitle" style="font-weight:700;"></div>
-          <div id="userSub" style="font-size:12px;color:var(--muted);"></div>
-        </div>
-        <button style="width:auto;margin:0;padding:6px 10px;" onclick="logout()">Chiqish</button>
-      </div>
-      <div class="row">
-        <div class="pill" id="pDone">O‘qilgan: 0</div>
-        <div class="pill" id="pMissed">Qolgan: 0</div>
-        <div class="pill" id="pUnset">Belgilanmagan: 0</div>
-      </div>
-    </div>
+  <div class="card">
+    <label for="userSelect">Ismingizni tanlang</label>
+    <input type="text" id="userInput" placeholder="Masalan: Nuriddin" />
+    <button onclick="markStatus('done')">✅ O‘qidim</button>
+    <button class="danger" onclick="markStatus('pending')">❌ O‘qimadim</button>
+    <div id="msg" class="status-msg"></div>
+  </div>
 
-    <div class="card">
-      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">
-        Katakni bosing: bo‘sh → O‘qildi (yashil) → Qoldi (qizil) → tozalanadi.
-      </div>
-      <div class="grid-wrap">
-        <table id="grid"></table>
-      </div>
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong>Bugungi holat</strong>
+      <button class="secondary" style="width:auto; padding:6px 12px; margin:0; font-size:0.8rem;" onclick="loadLogs()">Yangilash</button>
+    </div>
+    <div id="logsList">Yuklanmoqda...</div>
+  </div>
+
+  <div class="card">
+    <label for="pinInput">Ustoz rejimi (PIN)</label>
+    <input type="password" id="pinInput" placeholder="PIN kodni kiriting" />
+    <button class="secondary" onclick="checkPin()">Kirish</button>
+    <div id="teacherPanel" class="hidden" style="margin-top:12px;">
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:8px;">Jami yozuvlar: <span id="totalCount">0</span></p>
+      <button class="danger" onclick="clearDateLogs()">Tanlangan sana yozuvlarini tozalash</button>
     </div>
   </div>
 
   <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
-
+    const SUPABASE_URL = "https://aquvhfjejdczckbubjag.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_6Voe38vpIZ5pT8cAnMaeMg_n4-YyeqC";
     const TEACHER_PIN = "2027";
-    const STUDENTS = [
-      "Sodiqov Dostonbek","Abduvosiyev Adhamjon","Asqarov Muhammadyusuf",
-      "Ismoilov Abduraxim","Mamatoyirov Ibrohimjon","Maxmudov Muxriddin",
-      "Muhammadov Komronbek","Muxtorov Adhamjon","Mo'ydinov Muhammadqodir",
-      "Normurodov Abubakr","Nurullayev Abdulbosit","Raxmonaliyev Nuriddin",
-      "Siddiqov Abdulatif","Yusupjonov Abdug'ofur","Xusanov Shavkatbek",
-      "Abdusalomov Abduvahob","Abdug'aniyev Xabibullo","Aminboyev Abdullatif",
-      "Axmadjonov Abdullox","Kamoliddinov Ismoiljon","Maxammadkarimov Muxammadiy",
-      "Maxammatjonov Shukirullo","Maxmudjonov Abdullajon","Nosirov Omadullo",
-      "Qahhorov Lazizjon","Ro'ziboyev Fazliddin","Salimov Xondamir",
-      "Usmanov Muxammadrizo","Yusupov Abdulhamid"
-    ];
 
-    function getDates() {
-      const arr = [];
-      const start = new Date("2026-12-28T00:00:00");
-      for (let i = 0; i < 30; i++) {
-        const d = new Date(start);
-        d.setDate(start.getDate() + i);
-        arr.push(d.toISOString().slice(0, 10));
-      }
-      return arr;
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
     }
 
-    const DATES = getDates();
-    let LOGS = JSON.parse(localStorage.getItem("xatmi_logs") || "{}");
-    let SESSION = null;
+    const dateInput = document.getElementById("dateInput");
+    const today = new Date().toISOString().split("T")[0];
+    dateInput.value = today;
 
-    function init() {
-      const sel = document.getElementById("studentSelect");
-      sel.innerHTML = STUDENTS.map((s, i) => `<option value="${s}">${i + 1}. ${s}</option>`).join("");
+    const savedName = localStorage.getItem("xatmi_user_name");
+    if (savedName) document.getElementById("userInput").value = savedName;
+
+    dateInput.addEventListener("change", loadLogs);
+
+    function showMsg(text, isError = false) {
+      const el = document.getElementById("msg");
+      el.className = isError ? "error-msg" : "status-msg";
+      el.textContent = text;
+      setTimeout(() => (el.textContent = ""), 3000);
     }
 
-    function onRoleChange() {
-      const isTeacher = document.getElementById("roleSelect").value === "teacher";
-      document.getElementById("studentWrap").classList.toggle("hidden", isTeacher);
-      document.getElementById("teacherWrap").classList.toggle("hidden", !isTeacher);
-    }
+    async function markStatus(status) {
+      const userName = document.getElementById("userInput").value.trim();
+      const logDate = dateInput.value;
+      if (!userName) return showMsg("Iltimos, ismingizni kiriting!", true);
 
-    function login() {
-      const role = document.getElementById("roleSelect").value;
-      if (role === "teacher") {
-        if (document.getElementById("pinInput").value !== TEACHER_PIN) {
-          return alert("PIN-kod noto‘g‘ri! Standart PIN: 2027");
-        }
-        SESSION = { role: "teacher", name: "Ustoz (Nazoratchi)" };
+      localStorage.setItem("xatmi_user_name", userName);
+
+      const { error } = await db
+        .from("logs")
+        .upsert({ user_name: userName, log_date: logDate, status }, { onConflict: "user_name,log_date" });
+
+      if (error) {
+        showMsg("Xatolik: " + error.message, true);
       } else {
-        SESSION = { role: "student", name: document.getElementById("studentSelect").value };
+        showMsg("Saqlandi!");
+        loadLogs();
       }
-      document.getElementById("loginBox").classList.add("hidden");
-      document.getElementById("appBox").classList.remove("hidden");
-      render();
     }
 
-    function logout() {
-      SESSION = null;
-      document.getElementById("appBox").classList.add("hidden");
-      document.getElementById("loginBox").classList.remove("hidden");
+    async function loadLogs() {
+      const logDate = dateInput.value;
+      const listEl = document.getElementById("logsList");
+      listEl.textContent = "Yuklanmoqda...";
+
+      const { data, error } = await db
+        .from("logs")
+        .select("user_name, status")
+        .eq("log_date", logDate)
+        .order("user_name", { ascending: true });
+
+      if (error) {
+        listEl.innerHTML = `<div class="error-msg">Xatolik: ${error.message}</div>`;
+        return;
+      }
+
+      document.getElementById("totalCount").textContent = data ? data.length : 0;
+
+      if (!data || data.length === 0) {
+        listEl.innerHTML = `<div style="color:var(--muted); font-size:0.85rem;">Hozircha bu sana uchun belgi yo‘q.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = data
+        .map(row => `
+          <div class="row">
+            <span>${row.user_name}</span>
+            <span class="badge ${row.status === 'done' ? 'done' : 'pending'}">
+              ${row.status === 'done' ? 'O‘qidi' : 'O‘qimadi'}
+            </span>
+          </div>
+        `)
+        .join("");
     }
 
-    function juz(uIdx, dIdx) {
-      return ((dIdx + uIdx) % 30) + 1;
+    function checkPin() {
+      const pin = document.getElementById("pinInput").value.trim();
+      if (pin === TEACHER_PIN) {
+        document.getElementById("teacherPanel").classList.remove("hidden");
+        showMsg("Ustoz rejimi ochildi");
+      } else {
+        showMsg("PIN noto‘g‘ri!", true);
+      }
     }
 
-    function render() {
-      document.getElementById("userTitle").textContent = SESSION.name;
-      document.getElementById("userSub").textContent =
-        SESSION.role === "teacher" ? "Barcha o‘quvchilarning 1 oylik nazorati" : "Shaxsiy 30 kunlik jadval";
-
-      let done = 0, missed = 0;
-      const total = STUDENTS.length * DATES.length;
-
-      let html = `<thead><tr><th class="sticky">Ism-familiya</th><th>O‘qidi</th>` +
-        DATES.map(d => `<th>${d.slice(5)}</th>`).join("") + `</tr></thead><tbody>`;
-
-      STUDENTS.forEach((name, uIdx) => {
-        const editable = SESSION.role === "teacher" || SESSION.name === name;
-        let uDone = 0;
-        const cells = DATES.map((d, dIdx) => {
-          const st = LOGS[`${name}|${d}`] || "";
-          if (st === "done") { uDone++; done++; }
-          if (st === "missed") { missed++; }
-          const cls = st === "done" ? "done" : st === "missed" ? "missed" : "cell";
-          const fn = editable ? `onclick="toggle('${name.replace(/'/g,"\\'")}','${d}')"` : "";
-          return `<td class="${cls}" ${fn}>${juz(uIdx, dIdx)}</td>`;
-        }).join("");
-
-        html += `<tr><td class="sticky">${uIdx + 1}. ${name}</td><td>${uDone}/30</td>${cells}</tr>`;
-      });
-
-      html += `</tbody>`;
-      document.getElementById("grid").innerHTML = html;
-      document.getElementById("pDone").textContent = `O‘qilgan: ${done}`;
-      document.getElementById("pMissed").textContent = `Qolgan: ${missed}`;
-      document.getElementById("pUnset").textContent = `Belgilanmagan: ${total - done - missed}`;
+    async function clearDateLogs() {
+      const logDate = dateInput.value;
+      const { error } = await db.from("logs").delete().eq("log_date", logDate);
+      if (error) return showMsg("Xatolik: " + error.message, true);
+      showMsg("Tozalandi!");
+      loadLogs();
     }
 
-    function toggle(userName, logDate) {
-      const key = `${userName}|${logDate}`;
-      const cur = LOGS[key] || "";
-      const next = cur === "" ? "done" : cur === "done" ? "missed" : "";
-      if (!next) delete LOGS[key];
-      else LOGS[key] = next;
-      localStorage.setItem("xatmi_logs", JSON.stringify(LOGS));
-      render();
-    }
-
-    init();
+    loadLogs();
   </script>
 </body>
 </html>
