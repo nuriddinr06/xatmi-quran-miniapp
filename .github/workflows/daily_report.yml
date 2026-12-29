@@ -2,8 +2,8 @@ name: Daily Khatmi Report
 
 on:
   schedule:
-    - cron: "0 20 * * *"   # 01:00 Toshkent (+05) — yangi kun xabarini yaratish va pin qilish
-    - cron: "59 18 * * *"  # 23:59 Toshkent (+05) — kunlik yakuniy hisobot
+    - cron: "1 19 * * *"    # 00:01 Toshkent (+05) — yangi kun ro'yxatini yaratish va pin qilish
+    - cron: "59 18 * * *"   # 23:59 Toshkent (+05) — kunlik yakuniy hisobot
   workflow_dispatch:
     inputs:
       force_dispatch:
@@ -23,6 +23,7 @@ jobs:
       - run: python -m pip install --upgrade pip && pip install requests urllib3
       - env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           FORCE_DISPATCH: ${{ github.event.inputs.force_dispatch || '0' }}
