@@ -24,10 +24,15 @@
     }
     button.ok { background: #10b981; color: #04130f; border: none; font-weight: 700; }
     button.later { background: #1c2e33; color: #cbd5e1; }
+    button.wrong {
+      background: transparent; color: #fda4af;
+      border: 1px solid rgba(253, 164, 175, 0.35);
+      font-size: 13px; padding: 10px 12px;
+    }
     .list { display: grid; gap: 7px; max-height: 68vh; overflow: auto; }
     .name-btn { text-align: left; padding: 11px 13px; font-size: 14px; }
     .juz { font-size: 36px; font-weight: 800; color: #34d399; text-align: center; padding: 12px 0; }
-    .err { color: #fda4af; font-size: 13px; min-height: 18px; }
+    .err { color: #fda4af; font-size: 13px; min-height: 18px; word-break: break-word; }
   </style>
 </head>
 <body>
@@ -44,12 +49,13 @@
       <div class="list" id="names-list"></div>
     </div>
 
-    <!-- 3. Bugun sizga bu pora + O'qidim / Endi o'qiyman -->
+    <!-- 3. Bugun sizga bu pora + O'qidim / Endi o'qiyman + Adashibman -->
     <div class="screen" id="s-juz">
       <div id="who" style="opacity:.75;font-size:14px;"></div>
       <div class="juz" id="juz-text"></div>
       <button class="ok" id="btn-done">O‘qidim</button>
       <button class="later" id="btn-later">Endi o‘qiyman</button>
+      <button class="wrong" id="btn-wrong">Adashibman</button>
     </div>
 
     <div class="err" id="err"></div>
@@ -171,6 +177,19 @@
     };
     document.getElementById("btn-done").onclick = () => finish("done");
     document.getElementById("btn-later").onclick = () => finish("missed");
+    document.getElementById("btn-wrong").onclick = async () => {
+      document.getElementById("err").textContent = "";
+      try {
+        if (tgUserId > 0) {
+          await rpc("release_my_roster_slot", { p_telegram_user_id: tgUserId });
+        }
+        selectedIdx = null;
+        renderNames();
+        show("s-names");
+      } catch (e) {
+        document.getElementById("err").textContent = e.message;
+      }
+    };
   </script>
 </body>
 </html>
