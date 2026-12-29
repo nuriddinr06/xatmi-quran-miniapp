@@ -1,110 +1,117 @@
+import json
 import logging
 import os
-import random
 from datetime import datetime, timedelta, timezone
 import requests
-from telegram import ChatMemberUpdated, InlineKeyboardButton, InlineKeyboardMarkup, Update, WebAppInfo
+from telegram import KeyboardButton, ReplyKeyboardMarkup, Update, WebAppInfo
 from telegram.error import TelegramError
-from telegram.ext import (
-    Application, CallbackQueryHandler, ChatMemberHandler, CommandHandler, ContextTypes, MessageHandler, filters,
-)
+from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
-logger = logging.getLogger("xatmi-bot")
-
-OWNER_ID = 6195052653
-GROUP_ID = int(os.environ.get("GROUP_CHAT_ID", "-1005939404425"))
-WEBAPP_URL = os.environ.get("WEBAPP_URL", "https://nuriddinr06.github.io/xatmi-quran-miniapp/")
-SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://aquvhfjejdczckbubjag.supabase.co")
-TZ_PLUS_5 = timezone(timedelta(hours=5))
+logger = logging.getLogger("simple-xatmi-bot")
 
 BOT_TOKEN = os.environ["BOT_TOKEN"].strip()
+GROUP_ID = int(os.environ.get("GROUP_CHAT_ID", "-1005939404425"))
+WEBAPP_URL = os.environ.get("WEBAPP_URL", "https://nuriddinr06.github.io/xatmi-quran-miniapp/")
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://aquvhfjejdczckbubjag.supabase.co").strip()
 SUPABASE_ANON_KEY = os.environ["SUPABASE_ANON_KEY"].strip()
-TEACHER_PIN = os.environ.get("TEACHER_PIN", "").strip() or str(random.randint(100000, 999999))
+SUPABASE_SERVICE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", SUPABASE_ANON_KEY).strip()
+START_DATE = datetime(2026, 12, 28, tzinfo=timezone(timedelta(hours=5)))
 
-DEFAULT_INTRO = (
-    "Assalomu alaykum! Men Qishki Xatmi Qur’on tizimining rasmiy yordamchi botiman.\n"
-    "Muddat: 28.12.2026 – 26.01.2027 (30 kunlik siklik rotatsiya).\n"
-    "Har bir talaba Mini App ichida o‘z Telegram hisobini bir marta biriktiradi va "
-    "kunlik juzini 1 tugma bilan belgilaydi."
-)
-PENDING_INTRO = {"text": DEFAULT_INTRO, "awaiting_edit": False}
+ROSTER = [
+    "Sodiqov Dostonbek", "Abduvosiyev Adhamjon", "Asqarov Muhammadyusuf", "Ismoilov Abduraxim",
+    "Mamatoyirov Ibrohimjon", "Maxmudov Muxriddin", "Muhammadov Komronbek", "Muxtorov Adhamjon",
+    "Mo‘ydinov Muhammadqodir", "Normurodov Abubakr", "Nurullayev Abdulbosit", "Raxmonaliyev Nuriddin",
+    "Siddiqov Abdulatif", "Yusupjonov Abdug‘ofur", "Xusanov Shavkatbek", "Abdusalomov Abduvahob",
+    "Abdug‘aniyev Xabibullo", "Aminboyev Abdullatif", "Axmadjonov Abdullox", "Kamoliddinov Ismoiljon",
+    "Maxammadkarimov Muxammadiy", "Maxammatjonov Shukurullo", "Maxmudjonov Abdullajon", "Nosirov Omadullo",
+    "Qahhorov Lazizjon", "Ro‘ziboyev Fazliddin", "Salimov Xondamir", "Usmanov Muxammadrizo",
+    "Yusupov Abdulhamid", "Sodiqov Dostonbek",
+]
 
-
-def approval_kb() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup([
-        [InlineKeyboardButton("Ha, yuborish va pin qilish", callback_data="intro_approve")],
-        [
-            InlineKeyboardButton("Matnni tahrirlash", callback_data="intro_edit"),
-            InlineKeyboardButton("Bekor qilish", callback_data="intro_cancel"),
-        ],
-    ])
+GROUP_MSG_ID: dict[str, int] = {}
 
 
-async def send_owner_approval(bot) -> None:
-    await bot.send_message(
-        chat_id=OWNER_ID,
-        text=f"Guruhga ({GROUP_ID}) yuborish uchun tanishtiruv matni tasdig‘i:\n\n{PENDING_INTRO['text']}",
-        reply_markup=approval_kb(),
+def sb_headers(service: bool = False) -> dict:
+    key = SUPABASE_SERVICE_KEY if service else SUPABASE_ANON_KEY
+    return {"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+
+
+def fetch_done(date_str: str) -> set[int]:
+    r = requests.get(
+        f"{SUPABASE_URL}/rest/v1/logs",
+        params={"log_date": f"eq.{date_str}", "status": "eq.done", "select": "user_idx"},
+        headers=sb_headers(False),
+        timeout=15,
+    )
+    r.raise_for_status()
+    return {int(x["user_idx"]) for x in r.json() if x.get("user_idx") is not None}
+
+
+def build_text(date_str: str, day_idx: int, done: set[int]) -> str:
+    done_lines = [f"{i+1}. {n} ({((i+day_idx)%30)+1}-juz)" for i, n in enumerate(ROSTER) if i in done]
+    left_lines = [f"{i+1}. {n} ({((i+day_idx)%30)+1}-juz)" for i, n in enumerate(ROSTER) if i not in done]
+    return (
+        f"Qishki Xatmi — {date_str} ({len(done_lines)}/30)\n\n"
+        f"O‘qiganlar:\n" + ("\n".join(done_lines) if done_lines else "—") + "\n\n"
+        f"O‘qimaganlar:\n" + ("\n".join(left_lines) if left_lines else "Barchasi o‘qidi.")
     )
 
 
-async def post_startup(app: Application) -> None:
-    await app.bot.send_message(chat_id=OWNER_ID, text=f"Ustoz/Egasi PIN-kodi: {TEACHER_PIN}")
-    await send_owner_approval(app.bot)
+async def edit_group_message(bot, date_str: str, day_idx: int) -> None:
+    done = fetch_done(date_str)
+    text = build_text(date_str, day_idx, done)
+    msg_id = GROUP_MSG_ID.get(date_str)
+    if not msg_id:
+        r = requests.get(
+            f"{SUPABASE_URL}/rest/v1/group_report_messages",
+            params={"chat_id": f"eq.{GROUP_ID}", "report_date": f"eq.{date_str}", "select": "message_id"},
+            headers=sb_headers(False),
+            timeout=15,
+        )
+        rows = r.json() if r.ok else []
+        if rows:
+            msg_id = int(rows[0]["message_id"])
+            GROUP_MSG_ID[date_str] = msg_id
 
+    if msg_id:
+        try:
+            await bot.edit_message_text(chat_id=GROUP_ID, message_id=msg_id, text=text)
+            return
+        except TelegramError as e:
+            logger.warning("editMessageText xatosi: %s", e)
 
-async def on_chat_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    cm: ChatMemberUpdated | None = update.my_chat_member
-    if cm and cm.chat.id == GROUP_ID and cm.new_chat_member.status in ("member", "administrator"):
-        await send_owner_approval(context.bot)
+    sent = await bot.send_message(chat_id=GROUP_ID, text=text)
+    GROUP_MSG_ID[date_str] = sent.message_id
+    requests.post(
+        f"{SUPABASE_URL}/rest/v1/rpc/upsert_group_report_message",
+        headers=sb_headers(True),
+        json={"p_chat_id": GROUP_ID, "p_report_date": date_str, "p_message_id": sent.message_id, "p_pinned": False},
+        timeout=15,
+    )
 
 
 async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    kb = InlineKeyboardMarkup([[InlineKeyboardButton("Mini App’ni ochish", web_app=WebAppInfo(url=WEBAPP_URL))]])
-    await update.message.reply_text("Qishki Xatmi Qur’on Mini App:", reply_markup=kb)
+    kb = ReplyKeyboardMarkup(
+        [[KeyboardButton("Qishki Xatmi", web_app=WebAppInfo(url=WEBAPP_URL))]],
+        resize_keyboard=True,
+    )
+    await update.message.reply_text("Kirish uchun tugmani bosing:", reply_markup=kb)
 
 
-async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if update.effective_user.id == OWNER_ID and PENDING_INTRO["awaiting_edit"]:
-        PENDING_INTRO["text"] = update.message.text.strip()
-        PENDING_INTRO["awaiting_edit"] = False
-        await send_owner_approval(context.bot)
-
-
-async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    q = update.callback_query
-    if q.from_user.id != OWNER_ID:
-        await q.answer("Bu amal faqat Egasi (6195052653) uchun.", show_alert=True)
-        return
-
-    if q.data == "intro_cancel":
-        await q.answer("Bekor qilindi.")
-        await q.edit_message_text("Guruhga yuborish bekor qilindi.")
-    elif q.data == "intro_edit":
-        PENDING_INTRO["awaiting_edit"] = True
-        await q.answer()
-        await context.bot.send_message(chat_id=OWNER_ID, text="Yangi tanishtiruv matnini shu yerga yuboring.")
-    elif q.data == "intro_approve":
-        await q.answer("Yuborilmoqda...")
-        msg = await context.bot.send_message(
-            chat_id=GROUP_ID,
-            text=PENDING_INTRO["text"],
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("Mini App", web_app=WebAppInfo(url=WEBAPP_URL))]]),
-        )
-        try:
-            await context.bot.pin_chat_message(chat_id=GROUP_ID, message_id=msg.message_id, disable_notification=True)
-            await q.edit_message_text("Guruhga yuborildi va pin qilindi.")
-        except TelegramError as exc:
-            await q.edit_message_text(f"Yuborildi, lekin pin qilib bo‘lmadi (can_pin_messages): {exc}")
+async def on_webapp_data(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    raw = update.effective_message.web_app_data.data
+    data = json.loads(raw)
+    date_str = data.get("date") or datetime.now(timezone(timedelta(hours=5))).strftime("%Y-%m-%d")
+    now_date = datetime.strptime(date_str, "%Y-%m-%d").date()
+    day_idx = max(0, min(29, (now_date - START_DATE.date()).days))
+    await edit_group_message(context.bot, date_str, day_idx)
 
 
 def main() -> None:
-    app = Application.builder().token(BOT_TOKEN).post_init(post_startup).build()
+    app = Application.builder().token(BOT_TOKEN).build()
     app.add_handler(CommandHandler("start", cmd_start))
-    app.add_handler(ChatMemberHandler(on_chat_member, ChatMemberHandler.MY_CHAT_MEMBER))
-    app.add_handler(CallbackQueryHandler(on_callback))
-    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_text))
+    app.add_handler(MessageHandler(filters.StatusUpdate.WEB_APP_DATA, on_webapp_data))
     app.run_polling(drop_pending_updates=True)
 
 
