@@ -26,7 +26,7 @@ def main():
 
     r = requests.get(
         f"{sb_url}/rest/v1/logs?log_date=eq.{today}&select=user_name,status",
-        headers={"apikey": sb_key, "Authorization": f"Bearer {sb_key}"},
+        headers={"apikey": sb_key},
         timeout=20,
     )
     r.raise_for_status()
